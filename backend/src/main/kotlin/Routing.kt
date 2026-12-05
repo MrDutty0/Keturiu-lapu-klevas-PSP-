@@ -9,8 +9,10 @@ fun Application.configureRouting() {
         get("/") {
             call.respondText("Hello, World!")
         }
-        get("/bus-locations") {
-            call.respond(current_buses)
+        route("api/") {
+            get("/vehicles") {
+                call.respond(currentVehicles)
+            }
         }
     }
 }
