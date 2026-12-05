@@ -13,8 +13,10 @@ import kotlinx.coroutines.launch
 import org.apache.commons.csv.CSVFormat
 import java.io.StringReader
 
+private const val POLL_INTERVAL_MS = 6_000L
+
 @Volatile
-var current_buses: List<Bus> = emptyList()
+var currentVehicles: List<Bus> = emptyList()
 
 
 suspend fun getBusLocations(client: HttpClient): String {
@@ -27,22 +29,33 @@ suspend fun getBusLocations(client: HttpClient): String {
 
 fun parseBusCSV(busCSV: String): List<Bus> {
     val format = CSVFormat.DEFAULT.builder()
-        .setHeader("direction", "route", "lon", "lat", "a", "b", "id_and_flags", "-1", "45").build()
+        .setHeader(
+            "vehicle_type_code",
+            "route",
+            "longitude",
+            "latitude",
+            "speed_kmh",
+            "azimuth_degrees",
+            "vehicle_id_and_flags",
+            "passenger_count",
+            "capacity",
+        )
+        .build()
 
     val records = format.parse(StringReader(busCSV)).use { it.records }
 
     val buses: List<Bus> = records.map { r ->
-        val idAndFlags = r["id_and_flags"].split(" ")
+        val idAndFlags = r["vehicle_id_and_flags"].split(" ")
         val flags = idAndFlags.getOrElse(1, { "" })
 
         Bus(
-            direction = r["direction"] != "0",
+            vehicleTypeCode = r["vehicle_type_code"].toInt(),
             route = r["route"],
-            lon = r["lon"].toDouble(),
-            lat = r["lat"].toDouble(),
-            a = r["a"],
-            b = r["b"],
-            id = idAndFlags.first(),
+            longitude = r["longitude"].toDouble() / 1_000_000,
+            latitude = r["latitude"].toDouble() / 1_000_000,
+            speedKmh = r["speed_kmh"].toInt(),
+            azimuthDegrees = r["azimuth_degrees"].toInt(),
+            vehicleId = idAndFlags.first(),
             K = flags.contains("K"),
             W = flags.contains("W"),
             N = flags.contains("N"),
@@ -63,14 +76,14 @@ fun Application.startPolling() {
         while (isActive) {
             try {
                 val busCSV: String = getBusLocations(client)
-                current_buses = parseBusCSV(busCSV)
+                currentVehicles = parseBusCSV(busCSV)
             } catch (e: CancellationException) {
                 throw(e)
             }
             catch (e: Exception) {
-                println("Polling failed$e")
+                environment.log.warn("Polling failed; keeping the last successful vehicle data", e)
             }
-            delay(6000)
+            delay(POLL_INTERVAL_MS)
         }
     }
 }
