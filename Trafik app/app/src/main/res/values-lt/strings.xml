@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lietuvių kalba. Raktai turi sutapti su values/strings.xml. -->
+<resources>
+    <string name="app_name">TrafiK</string>
+
+    <string name="back">Atgal</string>
+    <string name="close">Uždaryti</string>
+    <string name="ok">Gerai</string>
+    <string name="yes">Taip</string>
+    <string name="no">Ne</string>
+    <string name="retry">Bandyti dar kartą</string>
+    <string name="generic_error">Kažkas nepavyko.</string>
+    <string name="min_short">%1$d min.</string>
+    <string name="distance_m">%1$d m</string>
+    <string name="my_location">Mano vieta</string>
+    <string name="next_stop_colon">Kita stotelė: %1$s</string>
+    <string name="live_unavailable">Gyvų duomenų nėra. Rodomi tvarkaraščio laikai.</string>
+    <string name="offline_planning">Kelionės planavimui reikalingas interneto ryšys. Mėgstami ir paskutiniai paieškos rezultatai veikia ir be jo.</string>
+
+    <string name="tag_live">GYVAI</string>
+    <string name="tag_scheduled">PAGAL GRAFIKĄ</string>
+    <string name="tag_transfer_risk">PERSĖDIMAS PAVOJUJE</string>
+    <string name="tag_get_off">IŠLIPKITE</string>
+    <string name="tag_next">KITA</string>
+    <string name="tag_faster">GREITESNIS VARIANTAS</string>
+    <string name="route_change_tag">MARŠRUTO PAKEITIMAS</string>
+
+    <string name="vehicle_title_bus">Autobusas %1$s, kryptis %2$s</string>
+    <string name="vehicle_title_trolleybus">Troleibusas %1$s, kryptis %2$s</string>
+    <string name="trolleybus_suffix">troleibusas</string>
+    <string name="line_title_bus">Autobusas %1$s</string>
+    <string name="line_title_trolleybus">Troleibusas %1$s</string>
+
+    <string name="perm_title">Leisti nustatyti vietą?</string>
+    <string name="perm_text">TrafiK naudoja jūsų vietą artimiausioms stotelėms rodyti, kelionėms nuo jūsų buvimo vietos planuoti ir kelionės metu padėti. Veikia tik tada, kai programa atidaryta.</string>
+    <string name="perm_allow">Tęsti</string>
+    <string name="perm_not_now">Ne dabar</string>
+
+    <string name="home_search_hint">Ieškoti stotelių, maršrutų, vietų</string>
+    <string name="home_list">Sąrašas</string>
+    <string name="home_vehicles_title">Transportas žemėlapyje</string>
+    <string name="home_recenter">Rodyti mano vietą</string>
+    <string name="home_menu">Meniu</string>
+    <string name="home_settings">Nustatymai</string>
+    <string name="home_nearby_title">Artimiausios stotelės</string>
+    <string name="home_no_nearby">Netoliese stotelių nėra.</string>
+    <string name="home_location_off">Vietos nustatymas išjungtas. Įjunkite, kad matytumėte artimiausias stoteles.</string>
+    <string name="home_turn_on">Įjungti</string>
+    <string name="travelling_btn">Važiuoju autobusu Nr. X</string>
+    <string name="back_to_ride">Grįžti į kelionės pagalbą</string>
+
+    <string name="search_from">Iš</string>
+    <string name="search_to">Į</string>
+    <string name="search_from_hint">Įveskite pradžios tašką</string>
+    <string name="search_to_hint">Kur važiuojate?</string>
+    <string name="search_swap">Sukeisti pradžią ir tikslą</string>
+    <string name="search_clear">Išvalyti</string>
+    <string name="search_choose_on_map">Pasirinkti žemėlapyje</string>
+    <string name="search_recent_fav">PASKUTINIAI IR MĖGSTAMI</string>
+    <string name="search_results">REZULTATAI</string>
+    <string name="search_no_results">Nieko nerasta</string>
+    <string name="search_location_unavailable">Nepavyksta nustatyti jūsų vietos. Įveskite pradžios tašką.</string>
+    <string name="search_allow_location">Leisti nustatyti vietą</string>
+    <string name="search_on_vehicle">%1$s · dabartinė vieta</string>
+    <string name="search_favourite">Mėgstamas</string>
+    <string name="search_recent">Neseniai ieškota</string>
+    <string name="search_open_departures">Rodyti išvykimus</string>
+    <string name="type_stop">Stotelė</string>
+    <string name="type_line">Maršrutas</string>
+    <string name="type_address">Adresas</string>
+    <string name="type_place">Vieta</string>
+    <string name="type_journey">Kelionė</string>
+    <string name="pin_hint">Judinkite žemėlapį, kad nustatytumėte tašką</string>
+    <string name="pin_use">Naudoti šią vietą</string>
+    <string name="pin_label">Vieta žemėlapyje</string>
+
+    <string name="options_title">Kelionės</string>
+    <string name="options_finding">Ieškoma kelionių…</string>
+    <string name="options_empty_title">Kelionių nerasta</string>
+    <string name="options_empty_body">Pabandykite kitą laiką arba kitą tikslą.</string>
+    <string name="options_no_live">Šioms kelionėms gyvų duomenų nėra. Rodomi tvarkaraščio laikai.</string>
+    <string name="sorted_arrival">Surikiuota pagal atvykimo laiką</string>
+    <string name="sorted_departure">Surikiuota pagal išvykimo laiką, vėliausi pirmiausia</string>
+    <string name="walk_min">Pėsčiomis %1$d min.</string>
+    <string name="time_depart_now">Išvykti dabar</string>
+    <string name="time_depart_at">Išvykti %1$s</string>
+    <string name="time_arrive_by">Atvykti iki %1$s</string>
+    <string name="time_sheet_title">Kada?</string>
+    <string name="time_option_now">Išvykti dabar</string>
+    <string name="time_option_depart">Išvykti…</string>
+    <string name="time_option_arrive">Atvykti iki…</string>
+    <string name="time_pick">Pasirinkite laiką</string>
+    <string name="time_done">Gerai</string>
+
+    <string name="details_walk_to">Eikite %1$d min. iki %2$s</string>
+    <string name="details_transfer_walk">Persėdimas: eikite %1$d min. iki %2$s maršruto stotelės</string>
+    <string name="details_board">Sėskite stotelėje %1$s</string>
+    <string name="details_get_off">Išlipkite %1$s · %2$s</string>
+    <string name="details_arrive">Atvykstate %1$s</string>
+    <string name="fav_add">Pridėti prie mėgstamų</string>
+    <string name="fav_remove">Pašalinti iš mėgstamų</string>
+    <string name="start_ride">Pradėti kelionės pagalbą</string>
+    <string name="use_journey_btn">Naudoti pasirinktą kelionę</string>
+    <string name="keep_journey">Likti prie dabartinės kelionės</string>
+
+    <string name="select_subtitle">Pasirinkite autobusą ar troleibusą, kuriuo važiuojate.</string>
+    <string name="select_closest">ARTIMIAUSI JUMS</string>
+    <string name="select_not_listed">NERANDATE?</string>
+    <string name="select_enter_line">Įveskite maršruto numerį</string>
+    <string name="select_no_location">Vietos nustatyti nepavyksta. Įveskite maršruto numerį.</string>
+    <string name="select_none_nearby">Netoliese transporto priemonių nėra.</string>
+    <string name="select_none_on_line">Šiame maršrute transporto priemonių nerasta.</string>
+    <string name="select_no_live_title">Nėra gyvos padėties</string>
+    <string name="select_no_live_body">Nematome, kur yra ši transporto priemonė, todėl kelionės pagalba negali prasidėti. Pasirinkite kitą.</string>
+    <string name="select_dest_title">Kur važiuojate?</string>
+    <string name="select_dest_body">Nurodykite tikslą, kad gautumėte įspėjimus, arba sekite kelionę be tikslo.</string>
+    <string name="select_dest_choose">Pasirinkti tikslą</string>
+    <string name="select_dest_skip">Sekti be tikslo</string>
+    <string name="select_mismatch_title">Šios nėra jūsų kelionėje</string>
+    <string name="select_mismatch_body">Pasirinkta kelionė nenaudoja šio maršruto. Planuoti naują kelionę nuo šios transporto priemonės?</string>
+    <string name="select_plan_new">Planuoti naują kelionę</string>
+
+    <string name="ride_next_stop">KITA STOTELĖ</string>
+    <string name="ride_arrive_at">atvykstate į %1$s</string>
+    <string name="ride_next_transfer">KITAS PERSĖDIMAS</string>
+    <string name="ride_transfer_line">Maršrutas %1$s %2$s · %3$s</string>
+    <string name="ride_transfer_margin">%1$d min. persėsti · pėsčiomis %2$d min.</string>
+    <string name="ride_upcoming">ARTIMIAUSIOS STOTELĖS</string>
+    <string name="ride_end">Baigti</string>
+    <string name="ride_unguided">Kelionė sekama be tikslo. Rodomos artimiausios stotelės, įspėjimų nebus.</string>
+    <string name="ride_no_realtime">Gyvų duomenų nėra. Rodomi tvarkaraščio laikai, persėdimo įspėjimų nebus.</string>
+    <string name="ride_notifications_off">Pranešimai išjungti. Įspėjimai rodomi tik programoje.</string>
+    <string name="alert_get_off_title">Išlipkite kitoje stotelėje</string>
+    <string name="alert_risk_text">Maršrutas %1$s vėluoja %2$d min. Galite nespėti į maršrutą %3$s %4$s stotelėje %5$s.</string>
+    <string name="alert_risk_view">Rodyti variantus</string>
+    <string name="alert_faster_text">Sutaupykite %1$d min. kitu variantu.</string>
+    <string name="alert_past_exit_title">Pravažiavote savo stotelę</string>
+    <string name="alert_past_exit_body">Planuoti naują kelionę nuo šios transporto priemonės?</string>
+    <string name="alert_ended_auto">Kelionės pagalba baigta, nes nebejudate kartu su transporto priemone.</string>
+    <string name="transfer_walk_title">PERSĖDIMAS</string>
+    <string name="transfer_walk_text">Eikite %1$d min. iki maršruto %2$s stotelės: %3$s</string>
+    <string name="transfer_next_departure">Kitas: maršrutas %1$s %2$s</string>
+    <string name="transfer_confirm_title">Ar dabar važiuojate maršrutu %1$s?</string>
+
+    <string name="replan_options">NAUJI VARIANTAI NUO ŠIOS TRANSPORTO PRIEMONĖS</string>
+    <string name="replan_arrive">Atvykstate %1$s</string>
+    <string name="replan_selected">Pasirinkta</string>
+    <string name="replan_planned">Planuotas atvykimas buvo %1$s.</string>
+    <string name="replan_none">Alternatyvų nerasta. Įspėjimas lieka.</string>
+    <string name="replan_next_departure">Kitas maršruto %1$s išvykimas: %2$s</string>
+    <string name="replan_get_off_then">Išlipkite %1$s · maršrutas %2$s %3$s</string>
+    <string name="replan_back">Grįžti į kelionę</string>
+
+    <string name="stop_next_departures">ARTIMIAUSI IŠVYKIMAI</string>
+    <string name="stop_no_departures">Artimiausių išvykimų nėra.</string>
+    <string name="dep_scheduled">Pagal grafiką %1$s</string>
+    <string name="dep_scheduled_only">Pagal grafiką</string>
+    <string name="delay_late">vėluoja %1$d min.</string>
+    <string name="delay_early">anksčiau %1$d min.</string>
+    <string name="delay_on_time">laiku</string>
+    <string name="line_stops">STOTELĖS</string>
+    <string name="line_departures_from">IŠVYKIMAI IŠ %1$s</string>
+    <string name="line_today">Šiandien</string>
+
+    <string name="settings_title">Nustatymai</string>
+    <string name="settings_get_off">Išlipimo įspėjimai</string>
+    <string name="settings_transfer">Persėdimo įspėjimai</string>
+    <string name="settings_route_change">Maršruto pakeitimų pranešimai</string>
+    <string name="settings_notifications_off">Sistemos nustatymuose TrafiK pranešimai užblokuoti.</string>
+    <string name="settings_open_system">Atidaryti sistemos nustatymus</string>
+    <string name="settings_attribution">Žemėlapio duomenys © OpenStreetMap contributors</string>
+
+    <string name="detect_title">Ar važiuojate maršrutu %1$s, kryptis %2$s?</string>
+    <string name="detect_body">Atrodo, judate kartu su šia transporto priemone.</string>
+
+    <plurals name="transfers">
+        <item quantity="one">%d persėdimas</item>
+        <item quantity="few">%d persėdimai</item>
+        <item quantity="other">%d persėdimų</item>
+    </plurals>
+    <plurals name="ride_stops">
+        <item quantity="one">%d stotelė</item>
+        <item quantity="few">%d stotelės</item>
+        <item quantity="other">%d stotelių</item>
+    </plurals>
+    <plurals name="ride_stops_left_label">
+        <item quantity="one">stotelė liko</item>
+        <item quantity="few">stotelės liko</item>
+        <item quantity="other">stotelių liko</item>
+    </plurals>
+    <plurals name="line_more_stops">
+        <item quantity="one">… dar %d stotelė</item>
+        <item quantity="few">… dar %d stotelės</item>
+        <item quantity="other">… dar %d stotelių</item>
+    </plurals>
+</resources>
