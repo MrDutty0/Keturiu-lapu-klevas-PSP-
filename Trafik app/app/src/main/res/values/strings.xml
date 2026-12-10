@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English (default). Lithuanian is in values-lt/strings.xml. Every key must exist in BOTH files. -->
+<resources>
+    <string name="app_name">TrafiK</string>
+
+    <!-- common -->
+    <string name="back">Back</string>
+    <string name="close">Close</string>
+    <string name="ok">OK</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="retry">Try again</string>
+    <string name="generic_error">Something went wrong.</string>
+    <string name="min_short">%1$d min</string>
+    <string name="distance_m">%1$d m</string>
+    <string name="my_location">My location</string>
+    <string name="next_stop_colon">Next stop: %1$s</string>
+    <string name="live_unavailable">Live data is unavailable. Showing timetable times.</string>
+    <string name="offline_planning">Journey planning needs an internet connection. Favourites and recent searches still work.</string>
+
+    <!-- status tags (always text, never colour alone) -->
+    <string name="tag_live">LIVE</string>
+    <string name="tag_scheduled">SCHEDULED</string>
+    <string name="tag_transfer_risk">TRANSFER AT RISK</string>
+    <string name="tag_get_off">GET OFF</string>
+    <string name="tag_next">NEXT</string>
+    <string name="tag_faster">FASTER OPTION</string>
+    <string name="route_change_tag">ROUTE CHANGE</string>
+
+    <!-- vehicle naming -->
+    <string name="vehicle_title_bus">Bus %1$s towards %2$s</string>
+    <string name="vehicle_title_trolleybus">Trolleybus %1$s towards %2$s</string>
+    <string name="trolleybus_suffix">trolleybus</string>
+    <string name="line_title_bus">Bus %1$s</string>
+    <string name="line_title_trolleybus">Trolleybus %1$s</string>
+
+    <!-- permission -->
+    <string name="perm_title">Allow location?</string>
+    <string name="perm_text">TrafiK uses your location to show nearby stops, plan journeys from where you are and guide you during a ride. It only works while the app is open.</string>
+    <string name="perm_allow">Continue</string>
+    <string name="perm_not_now">Not now</string>
+
+    <!-- home -->
+    <string name="home_search_hint">Search stops, lines, places</string>
+    <string name="home_list">List</string>
+    <string name="home_vehicles_title">Vehicles on the map</string>
+    <string name="home_recenter">Centre on my location</string>
+    <string name="home_menu">Menu</string>
+    <string name="home_settings">Settings</string>
+    <string name="home_nearby_title">Nearby stops</string>
+    <string name="home_no_nearby">No stops nearby.</string>
+    <string name="home_location_off">Location is off. Turn it on to see nearby stops.</string>
+    <string name="home_turn_on">Turn on</string>
+    <!-- UI decision 4: the label is always exactly this -->
+    <string name="travelling_btn">I\'m travelling on bus No. X</string>
+    <string name="back_to_ride">Back to ride assistance</string>
+
+    <!-- search -->
+    <string name="search_from">From</string>
+    <string name="search_to">To</string>
+    <string name="search_from_hint">Enter a starting point</string>
+    <string name="search_to_hint">Where to?</string>
+    <string name="search_swap">Swap start and destination</string>
+    <string name="search_clear">Clear</string>
+    <string name="search_choose_on_map">Choose on map</string>
+    <string name="search_recent_fav">RECENT AND FAVOURITES</string>
+    <string name="search_results">RESULTS</string>
+    <string name="search_no_results">No matches</string>
+    <string name="search_location_unavailable">We can\'t get your location. Enter a starting point instead.</string>
+    <string name="search_allow_location">Allow location</string>
+    <string name="search_on_vehicle">%1$s · live position</string>
+    <string name="search_favourite">Favourite</string>
+    <string name="search_recent">Recent</string>
+    <string name="search_open_departures">Show departures</string>
+    <string name="type_stop">Stop</string>
+    <string name="type_line">Line</string>
+    <string name="type_address">Address</string>
+    <string name="type_place">Place</string>
+    <string name="type_journey">Journey</string>
+    <string name="pin_hint">Move the map to place the pin</string>
+    <string name="pin_use">Use this location</string>
+    <string name="pin_label">Pin on map</string>
+
+    <!-- journey options -->
+    <string name="options_title">Journeys</string>
+    <string name="options_finding">Finding journeys…</string>
+    <string name="options_empty_title">No journeys found</string>
+    <string name="options_empty_body">Try another time or a different destination.</string>
+    <string name="options_no_live">No live data for these journeys. Times are from the timetable.</string>
+    <string name="sorted_arrival">Sorted by arrival time</string>
+    <string name="sorted_departure">Sorted by departure time, latest first</string>
+    <string name="walk_min">Walk %1$d min</string>
+    <string name="time_depart_now">Depart now</string>
+    <string name="time_depart_at">Depart at %1$s</string>
+    <string name="time_arrive_by">Arrive by %1$s</string>
+    <string name="time_sheet_title">When?</string>
+    <string name="time_option_now">Depart now</string>
+    <string name="time_option_depart">Depart at…</string>
+    <string name="time_option_arrive">Arrive by…</string>
+    <string name="time_pick">Choose a time</string>
+    <string name="time_done">Done</string>
+
+    <!-- journey details -->
+    <string name="details_walk_to">Walk %1$d min to %2$s</string>
+    <string name="details_transfer_walk">Transfer: walk %1$d min to the stop for line %2$s</string>
+    <string name="details_board">Board at %1$s</string>
+    <string name="details_get_off">Get off at %1$s · %2$s</string>
+    <string name="details_arrive">Arrive %1$s</string>
+    <string name="fav_add">Add to favourites</string>
+    <string name="fav_remove">Remove from favourites</string>
+    <string name="start_ride">Start ride assistance</string>
+    <string name="use_journey_btn">Use selected journey</string>
+    <string name="keep_journey">Keep current journey</string>
+
+    <!-- select vehicle -->
+    <string name="select_subtitle">Choose the bus or trolleybus you are on.</string>
+    <string name="select_closest">CLOSEST TO YOU</string>
+    <string name="select_not_listed">NOT LISTED?</string>
+    <string name="select_enter_line">Enter line number</string>
+    <string name="select_no_location">Location unavailable. Enter the line number instead.</string>
+    <string name="select_none_nearby">No vehicles nearby.</string>
+    <string name="select_none_on_line">No vehicles found on this line.</string>
+    <string name="select_no_live_title">No live position</string>
+    <string name="select_no_live_body">We can\'t see where this vehicle is, so ride assistance can\'t start. Choose another vehicle.</string>
+    <string name="select_dest_title">Where are you going?</string>
+    <string name="select_dest_body">Set a destination to get alerts, or track the ride without one.</string>
+    <string name="select_dest_choose">Choose destination</string>
+    <string name="select_dest_skip">Track without destination</string>
+    <string name="select_mismatch_title">This isn\'t in your journey</string>
+    <string name="select_mismatch_body">Your selected journey doesn\'t use this line. Plan a new journey from this vehicle?</string>
+    <string name="select_plan_new">Plan new journey</string>
+
+    <!-- tracking -->
+    <string name="ride_next_stop">NEXT STOP</string>
+    <string name="ride_arrive_at">arrive at %1$s</string>
+    <string name="ride_next_transfer">NEXT TRANSFER</string>
+    <string name="ride_transfer_line">Line %1$s at %2$s · %3$s</string>
+    <string name="ride_transfer_margin">%1$d min to change · walk %2$d min</string>
+    <string name="ride_upcoming">UPCOMING STOPS</string>
+    <string name="ride_end">End</string>
+    <string name="ride_unguided">Tracking without a destination. Upcoming stops are shown, with no alerts.</string>
+    <string name="ride_no_realtime">No live data. Times are from the timetable and transfer warnings are off.</string>
+    <string name="ride_notifications_off">Notifications are off. Alerts appear only in the app.</string>
+    <string name="alert_get_off_title">Get off at the next stop</string>
+    <string name="alert_risk_text">Line %1$s is %2$d min late. You may miss line %3$s at %4$s at %5$s.</string>
+    <string name="alert_risk_view">See options</string>
+    <string name="alert_faster_text">Save %1$d min with another connection.</string>
+    <string name="alert_past_exit_title">You passed your stop</string>
+    <string name="alert_past_exit_body">Plan a new journey from this vehicle?</string>
+    <string name="alert_ended_auto">Ride assistance ended because you are no longer moving with the vehicle.</string>
+    <string name="transfer_walk_title">TRANSFER</string>
+    <string name="transfer_walk_text">Walk %1$d min to the stop for line %2$s: %3$s</string>
+    <string name="transfer_next_departure">Next: line %1$s at %2$s</string>
+    <string name="transfer_confirm_title">Are you on line %1$s now?</string>
+
+    <!-- replan -->
+    <string name="replan_options">NEW OPTIONS FROM THIS VEHICLE</string>
+    <string name="replan_arrive">Arrive %1$s</string>
+    <string name="replan_selected">Selected</string>
+    <string name="replan_planned">Planned arrival was %1$s.</string>
+    <string name="replan_none">No alternative found. The warning stays.</string>
+    <string name="replan_next_departure">Next departure of line %1$s: %2$s</string>
+    <string name="replan_get_off_then">Get off at %1$s · line %2$s at %3$s</string>
+    <string name="replan_back">Back to ride</string>
+
+    <!-- stop departures / line -->
+    <string name="stop_next_departures">NEXT DEPARTURES</string>
+    <string name="stop_no_departures">No upcoming departures.</string>
+    <string name="dep_scheduled">Scheduled %1$s</string>
+    <string name="dep_scheduled_only">Scheduled</string>
+    <string name="delay_late">%1$d min late</string>
+    <string name="delay_early">%1$d min early</string>
+    <string name="delay_on_time">on time</string>
+    <string name="line_stops">STOPS</string>
+    <string name="line_departures_from">DEPARTURES FROM %1$s</string>
+    <string name="line_today">Today</string>
+
+    <!-- settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_get_off">Get-off alerts</string>
+    <string name="settings_transfer">Transfer warnings</string>
+    <string name="settings_route_change">Route-change notices</string>
+    <string name="settings_notifications_off">Notifications are blocked for TrafiK in the system settings.</string>
+    <string name="settings_open_system">Open system settings</string>
+    <string name="settings_attribution">Map data © OpenStreetMap contributors</string>
+
+    <!-- tier 3 -->
+    <string name="detect_title">Are you on line %1$s towards %2$s?</string>
+    <string name="detect_body">You seem to be moving with this vehicle.</string>
+
+    <!-- notifications -->
+
+    <!-- plurals -->
+    <plurals name="transfers">
+        <item quantity="one">%d transfer</item>
+        <item quantity="other">%d transfers</item>
+    </plurals>
+    <plurals name="ride_stops">
+        <item quantity="one">ride %d stop</item>
+        <item quantity="other">ride %d stops</item>
+    </plurals>
+    <plurals name="ride_stops_left_label">
+        <item quantity="one">stop left</item>
+        <item quantity="other">stops left</item>
+    </plurals>
+    <plurals name="line_more_stops">
+        <item quantity="one">… %d more stop</item>
+        <item quantity="other">… %d more stops</item>
+    </plurals>
+</resources>

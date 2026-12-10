@@ -1,0 +1,60 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.plugin.serialization")
+}
+
+android {
+    namespace = "lt.trafik.app"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "lt.trafik.app"
+        minSdk = 29          // Android 10 or later (scope: Android only)
+        targetSdk = 35
+        versionCode = 1
+        versionName = "0.1"
+
+        // ---- INTEGRATION SWITCHES -------------------------------------------------------
+        // The UI runs on fakes until the real parts exist. Flip each to "false" when ready.
+        buildConfigField("boolean", "USE_FAKE_API", "true")        // false -> AppContainer asks the backend owner for a ServerApi
+        buildConfigField("boolean", "USE_FAKE_LOCATION", "true")   // true = always "Vilnius cathedral"
+        buildConfigField("boolean", "USE_FAKE_RIDE", "true")       // true = simulated ride; false = real in-ride engine
+        // ---- TIER SWITCHES (cut rule: drop Tier 3 first, then Tier 2) ---------------------
+        buildConfigField("boolean", "TIER2", "true")
+        buildConfigField("boolean", "TIER3", "false")
+    }
+
+    buildFeatures { compose = true; buildConfig = true }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = "17" }
+}
+
+dependencies {
+    val composeBom = platform("androidx.compose:compose-bom:2024.10.01")
+    implementation(composeBom)
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.navigation:navigation-compose:2.8.3")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.6.1")
+
+
+    // MAP: uncomment when the tile source is confirmed (week 1), then replace the body of
+    // ui/map/TrafikMap.kt with a MapLibre MapView. The composable's signature stays the same.
+    // implementation("org.maplibre.gl:android-sdk:11.5.2")
+}

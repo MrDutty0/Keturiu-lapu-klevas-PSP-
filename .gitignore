@@ -48,3 +48,17 @@ scan-journal.log
 # Generated from test
 ktor-server/ktor-server-plugins/ktor-server-openapi/docs
 *.actual.json
+
+
+# Android / Gradle generated files
+**/local.properties
+**/.gradle/
+**/build/
+**/.idea/
+**/*.iml
+
+# Signing keys and keystores
+**/*.jks
+**/*.keystore
+**/*.p12
+
