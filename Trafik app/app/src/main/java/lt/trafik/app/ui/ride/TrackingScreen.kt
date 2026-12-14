@@ -40,7 +40,7 @@ import lt.trafik.app.ui.format.plural
 import lt.trafik.app.ui.format.title
 import lt.trafik.app.ui.search.PlannerViewModel
 import lt.trafik.app.ui.theme.Ink
-
+import androidx.compose.runtime.saveable.rememberSaveable
 /**
  * Wireframe "Tracking". Everything comes from RideController.state (see ride/RideController.kt).
  * Glanceable (spec 4.3.2): next stop and stops left are at the top, no scrolling or tapping needed.
