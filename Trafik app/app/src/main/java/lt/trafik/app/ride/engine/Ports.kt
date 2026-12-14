@@ -11,23 +11,23 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-interface PositionSource (
-    fun fixes(): Flow<GpsReading>
-)
+interface PositionSource {
+    fun fixes(): Flow<GpsFix>
+}
 
-interface RouteLoader (
+interface RouteLoader {
     suspend fun stopsFor(vehicle: VehicleInfo, leg: Leg?): List<RouteStop>?
-)
+}
 
-interface RideNotifier (
+interface RideNotifier {
     fun showOngoing(state: RideUiState)
     fun alert(alert: RideAlert)
     fun clear()
-)
+}
 
-data class GpsReading(
-    val coordinates: latLon,
-    val accuracyMeters: Float,
+data class GpsFix(
+    val point: LatLon,
+    val accuracyM: Float,
     val speedMps: Float?,
     val time: Instant,
 )
