@@ -14,7 +14,7 @@ UI layer only. Runs today on fake data (no server, no GPS needed). Open the fold
 | Settings | `settings/` | S-10 |
 | Theme, shared components, map placeholder, nav graph, EN + LT strings | `theme/ components/ map/ nav/`, `res/values*/` | M-12 |
 | Tier 3 pieces (auto-detect dialog, route-change banner) – off by default | `tier3/` | S-6, S-7, S-9 |
-
+[]()
 Out of scope and NOT built: accounts, reports, tickets, step-free switch, iOS.
 
 ## Seams (the only things other people plug into)
