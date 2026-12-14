@@ -21,6 +21,12 @@ android {
         buildConfigField("boolean", "USE_FAKE_API", "true")        // false -> AppContainer asks the backend owner for a ServerApi
         buildConfigField("boolean", "USE_FAKE_LOCATION", "true")   // true = always "Vilnius cathedral"
         buildConfigField("boolean", "USE_FAKE_RIDE", "true")       // true = simulated ride; false = real in-ride engine
+        // ---- MAP ------------------------------------------------------------------------
+        // true = real MapLibre map, false = offline grey placeholder.
+        buildConfigField("boolean", "USE_REAL_MAP", "true")
+        // Tile source. OpenFreeMap "positron" = free, no API key, light grey (matches the wireframes).
+        // Public service "as is": team must confirm the terms, or self-host (spec 4.5.5, scope doc week 1).
+        buildConfigField("String", "MAP_STYLE_URL", "\"https://tiles.openfreemap.org/styles/positron\"")
         // ---- TIER SWITCHES (cut rule: drop Tier 3 first, then Tier 2) ---------------------
         buildConfigField("boolean", "TIER2", "true")
         buildConfigField("boolean", "TIER3", "false")
@@ -54,7 +60,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.6.1")
 
 
-    // MAP: uncomment when the tile source is confirmed (week 1), then replace the body of
-    // ui/map/TrafikMap.kt with a MapLibre MapView. The composable's signature stays the same.
-    // implementation("org.maplibre.gl:android-sdk:11.5.2")
+    // Map (MapLibre Native). If 11.5.2 is not found, use 11.5.1.
+    implementation("org.maplibre.gl:android-sdk:11.5.2")
 }
