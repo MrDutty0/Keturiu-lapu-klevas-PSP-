@@ -29,6 +29,7 @@ dependencies {
     implementation(libs.logback.classic)
 
     implementation("org.apache.commons:commons-csv:1.12.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1")
 
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.server.testHost)
