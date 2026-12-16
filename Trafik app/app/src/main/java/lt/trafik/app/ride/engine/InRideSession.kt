@@ -65,34 +65,37 @@ class InRideSession internal constructor(
             if (_snapshot.value.guided && fasterAlternativesEnabled) launch { every(config.transferCheckInterval) { checkFaster() } }
         }
     }
-
     fun stop() = job.cancel()
 
     fun dismissAlert(alertId: String) {
         dismissed += alertId
         _snapshot.update { if (it.alert?.id == alertId) it.copy(alert = null) else it }
     }
-
     fun replaceJourney(option: JourneyOption) {
+        val before = _snapshot.value
+        val passedStopId = before.stops.getOrNull(before.lastPassed)?.id
         _snapshot.update { it.copy(journey = option, alert = null) }
-        scope.launch { beginLeg(_snapshot.value.vehicle, legIndex = 0) }
+        scope.launch { beginLeg(_snapshot.value.vehicle, legIndex = 0, resumeAfterStopId = passedStopId) }
     }
-
     fun confirmNextVehicle() {
         val proposed = (_snapshot.value.phase as? RidePhase.Transfer)?.proposedVehicle ?: return
         scope.launch { beginLeg(proposed, _snapshot.value.legIndex + 1) }
     }
-
     fun rejectNextVehicle() {
         val phase = _snapshot.value.phase as? RidePhase.Transfer ?: return
         phase.proposedVehicle?.let { rejectedVehicles += it.vehicle.vehicleId }
         _snapshot.update { it.copy(phase = phase.copy(proposedVehicle = null)) }
     }
 
-    private suspend fun beginLeg(vehicle: VehicleInfo, legIndex: Int) {
+    private suspend fun beginLeg(vehicle: VehicleInfo, legIndex: Int, resumeAfterStopId: String? = null) {
         val leg = _snapshot.value.journey?.vehicleLegs?.getOrNull(legIndex)
         val stops = routes.stopsFor(vehicle, leg).orEmpty()
-        val initialPassed = if (leg == null && stops.size >= 2) 0 else -1   // unguided list starts one stop back
+        val resumed = resumeAfterStopId?.let { id -> stops.indexOfFirst { it.id == id } } ?: -1
+        val initialPassed = when {
+            resumed >= 0 -> resumed
+            leg == null && stops.size >= 2 -> 0
+            else -> -1
+        }
         tracker = if (stops.size >= 2) RideTracker(stops, config, initialPassed) else null
         arrivedAtExit = false
         _snapshot.update {
@@ -160,6 +163,7 @@ class InRideSession internal constructor(
         val id = _snapshot.value.vehicle.vehicle.vehicleId
         (api.vehicle(id) as? ApiResult.Success)?.value?.let { v -> _snapshot.update { it.copy(vehicle = v) } }
     }
+
 
     private suspend fun checkTransfer() {
         val snap = _snapshot.value

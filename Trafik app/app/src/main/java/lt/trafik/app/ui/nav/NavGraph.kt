@@ -108,7 +108,9 @@ fun TrafikNavHost() {
                 onPlanFromVehicle = { nav.navigate(Routes.SEARCH) },
             )
         }
-        composable(Routes.REPLAN) { ReplanScreen(onClose = { nav.popBackStack() }) }
+        composable(Routes.REPLAN) {
+            ReplanScreen(onClose = { if (nav.currentDestination?.route == Routes.REPLAN) nav.popBackStack() })
+        }
         composable(Routes.STOP, arguments = listOf(navArgument("stopId") { type = NavType.StringType })) { e ->
             StopDeparturesScreen(e.arguments?.getString("stopId").orEmpty(), onBack = { nav.popBackStack() }, onOpenLine = { nav.navigate(Routes.line(it)) })
         }

@@ -48,6 +48,7 @@ object DemoData {
         veh("v3", l35, 54.6800, 25.2900, "Santariškės", "Vilniaus g.", 0, now),
         veh("v4", l5G, 54.6825, 25.2810, "Stotis", "Arsenalo g.", 0, now),
         veh("v5", l16, 54.6930, 25.2770, "Žalgirio g.", "Vilniaus g.", 0, now),
+        veh(LATE_5G_ID, l5G, 54.6860, 25.2880, "Santariškės", "Žaliasis tiltas", 240, now), //added for replan testing purposes
     )
 
     fun leg(
@@ -95,7 +96,38 @@ object DemoData {
         return listOf(a, b, c)
     }
 
-    /** Replan options shown on the "Transfer at risk" screen (used by FakeRideController). */
+    const val LATE_5G_ID = "v5g-late"
+
+    val stops5G = listOf("katedros", "zaliasis", "seimyniskiu", "tuskulenu", "kalvariju")
+
+    fun transferJourney(base: Instant): JourneyOption {
+        fun t(m: Int) = base + m.minutes
+        return option("opt-transfer", listOf(
+            leg(LegMode.WALK, here, place("katedros"), t(1), 3, true),
+            leg(LegMode.BUS, place("katedros"), place("kalvariju"), t(5), 8, true, l5G, "Santariškės").copy(stopIds = stops5G),
+            leg(LegMode.WALK, place("kalvariju"), place("kalvariju"), t(13), 1, true),
+            leg(LegMode.BUS, place("kalvariju"), place("didlaukio"), t(15), 6, true, l35, "Santariškės", 5),
+            leg(LegMode.WALK, place("didlaukio"), destination, t(21), 2, true),
+        ))
+    }
+
+    fun replanFromVehicle(base: Instant): List<JourneyOption> {
+        fun t(m: Int) = base + m.minutes
+        val r1 = option("replan-16", listOf(
+            leg(LegMode.BUS, place("katedros"), place("kalvariju"), t(0), 12, true, l5G, "Santariškės").copy(stopIds = stops5G),
+            leg(LegMode.WALK, place("kalvariju"), place("kalvariju"), t(12), 1, true),
+            leg(LegMode.BUS, place("kalvariju"), place("didlaukio"), t(19), 7, true, l16, "Žalgirio g.", 5),
+            leg(LegMode.WALK, place("didlaukio"), destination, t(26), 2, true),
+        ))
+        val r2 = option("replan-35-later", listOf(
+            leg(LegMode.BUS, place("katedros"), place("kalvariju"), t(0), 12, true, l5G, "Santariškės").copy(stopIds = stops5G),
+            leg(LegMode.WALK, place("kalvariju"), place("kalvariju"), t(12), 1, true),
+            leg(LegMode.BUS, place("kalvariju"), place("didlaukio"), t(22), 6, false, l35, "Santariškės", 5),
+            leg(LegMode.WALK, place("didlaukio"), destination, t(28), 2, true),
+        ))
+        return listOf(r1, r2)
+    }
+
     fun riskOptions(base: Instant): List<JourneyOption> {
         fun t(m: Int) = base + m.minutes
         val o1 = option("risk-1", listOf(

@@ -104,7 +104,8 @@ class FakeServerApi : ServerApi {
     override suspend fun plan(request: JourneyRequest): ApiResult<List<JourneyOption>> {
         delay(700)
         val base = request.departAt ?: Clock.System.now()
-        return ApiResult.Success(DemoData.journeys(base))
+        if (request.fromVehicleId != null) return ApiResult.Success(DemoData.replanFromVehicle(base))
+        return ApiResult.Success(listOf(DemoData.transferJourney(base)) + DemoData.journeys(base))
     }
 
     override suspend fun changes(sinceVersion: Int): ApiResult<ChangeList> {

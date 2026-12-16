@@ -20,7 +20,7 @@ android {
         // The UI runs on fakes until the real parts exist. Flip each to "false" when ready.
         buildConfigField("boolean", "USE_FAKE_API", "true")        // false -> AppContainer asks the backend owner for a ServerApi
         buildConfigField("boolean", "USE_FAKE_LOCATION", "true")   // true = always "Vilnius cathedral"
-        buildConfigField("boolean", "USE_FAKE_RIDE", "true")       // true = simulated ride; false = real in-ride engine
+        buildConfigField("boolean", "USE_FAKE_RIDE", "false")      // true = simulated ride; false = real in-ride engine
         // ---- MAP ------------------------------------------------------------------------
         // true = real MapLibre map, false = offline grey placeholder.
         buildConfigField("boolean", "USE_REAL_MAP", "true")
