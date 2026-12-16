@@ -20,7 +20,7 @@ android {
         // The UI runs on fakes until the real parts exist. Flip each to "false" when ready.
         buildConfigField("boolean", "USE_FAKE_API", "true")        // false -> AppContainer asks the backend owner for a ServerApi
         buildConfigField("boolean", "USE_FAKE_LOCATION", "true")   // true = always "Vilnius cathedral"
-        buildConfigField("boolean", "USE_FAKE_RIDE", "true")       // true = simulated ride; false = real in-ride engine
+        buildConfigField("boolean", "USE_FAKE_RIDE", "false")      // true = simulated ride; false = real in-ride engine
         // ---- MAP ------------------------------------------------------------------------
         // true = real MapLibre map, false = offline grey placeholder.
         buildConfigField("boolean", "USE_REAL_MAP", "true")
@@ -56,6 +56,9 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.6.1")
 

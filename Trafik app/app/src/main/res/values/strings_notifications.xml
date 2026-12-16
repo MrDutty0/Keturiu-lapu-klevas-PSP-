@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<resources>
+    <string name="notif_channel_alerts">Ride alerts</string>
+    <string name="notif_channel_alerts_desc">Get-off alerts and transfer warnings during a ride. Sound and vibration, also on the lock screen.</string>
+    <string name="notif_channel_ongoing">Ride in progress</string>
+    <string name="notif_channel_ongoing_desc">Next stop and stops left while ride assistance is on.</string>
+
+    <string name="notif_get_off_text">%1$s is your stop. Get ready to get off.</string>
+    <string name="notif_risk_title">Transfer to line %1$s at risk</string>
+    <string name="notif_faster_title">Faster connection found</string>
+    <string name="notif_ended_title">Ride assistance ended</string>
+
+    <string name="notif_transfer_title">Transfer</string>
+    <string name="notif_final_walk_title">Almost there</string>
+    <string name="notif_final_walk_text">Walk %1$d min to %2$s</string>
+
+    <plurals name="notif_stops_left">
+        <item quantity="one">%d stop left</item>
+        <item quantity="other">%d stops left</item>
+    </plurals>
+</resources>

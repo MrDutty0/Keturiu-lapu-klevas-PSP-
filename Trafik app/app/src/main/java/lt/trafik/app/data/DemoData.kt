@@ -5,7 +5,6 @@ import kotlinx.datetime.Instant
 import lt.trafik.app.model.*
 import kotlin.time.Duration.Companion.minutes
 
-/** Sample data copied from the wireframes. Only used by the Fake* classes. */
 object DemoData {
     val cathedral = LatLon(54.6857, 25.2876)
 
@@ -20,6 +19,7 @@ object DemoData {
         mk("tuskulenu", "Tuskulėnų g.", 54.6980, 25.3010),
         mk("kalvariju", "Kalvarijų turgus", 54.7028, 25.2999),
         mk("zalgirio", "Žalgirio g.", 54.7060, 25.2960),
+        mk("apkasu", "Apkasų g.", 54.7110, 25.2925),
         mk("didlaukio", "Didlaukio g.", 54.7160, 25.2890),
         mk("zirmunu", "Žirmūnų žiedas", 54.7230, 25.2900),
         mk("fabijon", "Fabijoniškės", 54.7370, 25.2330),
@@ -42,6 +42,7 @@ object DemoData {
         )
 
     fun vehicles(now: Instant): List<VehicleInfo> = listOf(
+        veh(LATE_5G_ID, l5G, 54.6860, 25.2880, "Santariškės", "Žaliasis tiltas", 240, now),
         veh("v1", l3G, 54.6862, 25.2890, "Fabijoniškės", "Žaliasis tiltas", 180, now),
         veh("v1b", l3G, 54.6900, 25.2930, "Stotis", "Katedros a.", 0, now),
         veh("v2", l7, 54.6890, 25.2840, "Antakalnis", "Katedros a.", 60, now),
@@ -70,7 +71,6 @@ object DemoData {
     val here = Place("My location", cathedral.lat - 0.0010, cathedral.lon - 0.0008)
     val destination = Place("Didlaukio g. 47", 54.7165, 25.2885)
 
-    /** The three options of the "Journey options" wireframe. */
     fun journeys(base: Instant): List<JourneyOption> {
         fun t(m: Int) = base + m.minutes
         val a = option("opt-a", listOf(
@@ -95,7 +95,66 @@ object DemoData {
         return listOf(a, b, c)
     }
 
-    /** Replan options shown on the "Transfer at risk" screen (used by FakeRideController). */
+    const val LATE_5G_ID = "v5g-late"
+
+    val stops5G = listOf("katedros", "zaliasis", "seimyniskiu", "tuskulenu", "kalvariju")
+
+    val stopsSecondLeg = listOf("kalvariju", "zalgirio", "apkasu", "didlaukio")
+
+    fun transferJourney(base: Instant): JourneyOption {
+        fun t(m: Int) = base + m.minutes
+        return option("opt-transfer", listOf(
+            leg(LegMode.WALK, here, place("katedros"), t(1), 3, true),
+            leg(LegMode.BUS, place("katedros"), place("kalvariju"), t(5), 8, true, l5G, "Santariškės").copy(stopIds = stops5G),
+            leg(LegMode.WALK, place("kalvariju"), place("kalvariju"), t(13), 1, true),
+            leg(LegMode.BUS, place("kalvariju"), place("didlaukio"), t(15), 6, true, l35, "Santariškės").copy(stopIds = stopsSecondLeg),
+            leg(LegMode.WALK, place("didlaukio"), destination, t(21), 2, true),
+        ))
+    }
+
+    /** Planned from the late 5G with real-time data: its 12 min already include the 4 min delay (Leg.delay). */
+    fun replanFromVehicle(base: Instant): List<JourneyOption> {
+        fun t(m: Int) = base + m.minutes
+        val r1 = option("replan-16", listOf(
+            leg(LegMode.BUS, place("katedros"), place("kalvariju"), t(0), 12, true, l5G, "Santariškės").copy(stopIds = stops5G, delay = 240),
+            leg(LegMode.WALK, place("kalvariju"), place("kalvariju"), t(12), 1, true),
+            leg(LegMode.BUS, place("kalvariju"), place("didlaukio"), t(19), 7, true, l16, "Žalgirio g.").copy(stopIds = stopsSecondLeg),
+            leg(LegMode.WALK, place("didlaukio"), destination, t(26), 2, true),
+        ))
+        val r2 = option("replan-35-later", listOf(
+            leg(LegMode.BUS, place("katedros"), place("kalvariju"), t(0), 12, true, l5G, "Santariškės").copy(stopIds = stops5G, delay = 240),
+            leg(LegMode.WALK, place("kalvariju"), place("kalvariju"), t(12), 1, true),
+            leg(LegMode.BUS, place("kalvariju"), place("didlaukio"), t(22), 6, false, l35, "Santariškės").copy(stopIds = stopsSecondLeg),
+            leg(LegMode.WALK, place("didlaukio"), destination, t(28), 2, true),
+        ))
+        return listOf(r1, r2)
+    }
+
+    const val TRANSFER_BUS_A_AT_SEC = 35.0
+    const val TRANSFER_BUS_B_AT_SEC = 75.0
+
+    fun transferBuses(sinceSec: Double, now: Instant): List<VehicleInfo> = listOf(
+        transferBus("v16-a", l16, "Žalgirio g.", TRANSFER_BUS_A_AT_SEC, sinceSec, now),
+        transferBus("v16-b", l16, "Žalgirio g.", TRANSFER_BUS_B_AT_SEC, sinceSec, now),
+        transferBus("v35-a", l35, "Santariškės", TRANSFER_BUS_A_AT_SEC, sinceSec, now),
+        transferBus("v35-b", l35, "Santariškės", TRANSFER_BUS_B_AT_SEC, sinceSec, now),
+    )
+
+    private fun transferBus(id: String, line: Line, head: String, atStopSec: Double, sinceSec: Double, now: Instant): VehicleInfo {
+        val from = stop("tuskulenu"); val at = stop("kalvariju"); val to = stop("zalgirio")
+        val approach = 60.0; val dwell = 30.0; val leave = 60.0
+        val t = sinceSec - atStopSec
+        fun between(a: Stop, b: Stop, f: Double) = (a.lat + (b.lat - a.lat) * f) to (a.lon + (b.lon - a.lon) * f)
+        val (pos, next) = when {
+            t < -approach -> (from.lat to from.lon) to at.name
+            t < 0 -> between(from, at, 1 + t / approach) to at.name
+            t < dwell -> (at.lat to at.lon) to to.name
+            t < dwell + leave -> between(at, to, (t - dwell) / leave) to to.name
+            else -> (to.lat to to.lon) to to.name
+        }
+        return veh(id, line, pos.first, pos.second, head, next, 0, now)
+    }
+
     fun riskOptions(base: Instant): List<JourneyOption> {
         fun t(m: Int) = base + m.minutes
         val o1 = option("risk-1", listOf(

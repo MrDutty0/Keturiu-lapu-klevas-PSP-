@@ -7,9 +7,22 @@ import lt.trafik.app.util.normalized
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-/** Works without any server. Mimics latency so loading states are visible. */
-class FakeServerApi : ServerApi {
+class FakeServerApi(private val clock: Clock = Clock.System) : ServerApi {
     private val zone = TimeZone.of("Europe/Vilnius")
+
+    private var transferStartedAt: Instant? = null
+    private var lastTransferQueryAt: Instant? = null
+
+    private fun transferBuses(ask: Boolean): List<VehicleInfo> {
+        val now = clock.now()
+        if (ask) {
+            val last = lastTransferQueryAt
+            if (transferStartedAt == null || last == null || now - last > 60.seconds) transferStartedAt = now
+            lastTransferQueryAt = now
+        }
+        val started = transferStartedAt ?: return emptyList()
+        return DemoData.transferBuses((now - started).inWholeMilliseconds / 1000.0, now)
+    }
 
     private val searchable: List<SearchResult> = buildList {
         DemoData.stops.forEach { add(SearchResult(SearchResultType.STOP, it.name, null, it.id, DemoData.place(it.id))) }
@@ -72,9 +85,10 @@ class FakeServerApi : ServerApi {
     override suspend fun lineDetails(lineId: String): ApiResult<LineDetails> {
         delay(250)
         val line = DemoData.lines.firstOrNull { it.id == lineId } ?: DemoData.l3G
-        val first = listOf("stotis", "katedros", "zaliasis", "seimyniskiu", "tuskulenu", "kalvariju").map { DemoData.stop(it) }
-        val filler = (1..9).map { Stop("f$it", "Demo stop $it", 54.71 + it * 0.001, 25.28, null) }
-        val forward = first + filler + DemoData.stop("fabijon")
+        val forward = listOf(
+            "stotis", "katedros", "zaliasis", "seimyniskiu", "tuskulenu", "kalvariju",
+            "zalgirio", "apkasu", "didlaukio", "zirmunu", "fabijon",
+        ).map { DemoData.stop(it) }
         val today = Clock.System.todayIn(zone)
         val times = buildList {
             for (h in 5..22) for (m in listOf(6, 18, 30, 42, 54)) add(LocalDateTime(today, LocalTime(h, m)).toInstant(zone))
@@ -93,18 +107,21 @@ class FakeServerApi : ServerApi {
 
     override suspend fun vehiclesOnLine(lineNumber: String): ApiResult<List<VehicleInfo>> {
         delay(200)
-        return ApiResult.Success(DemoData.vehicles(Clock.System.now()).filter { it.lineNumber.equals(lineNumber.trim(), true) })
+        val number = lineNumber.trim()
+        val transfer = if (number == "16" || number == "35") transferBuses(ask = true) else emptyList()
+        return ApiResult.Success((DemoData.vehicles(Clock.System.now()) + transfer).filter { it.lineNumber.equals(number, true) })
     }
 
     override suspend fun vehicle(vehicleId: String): ApiResult<VehicleInfo> {
-        val v = DemoData.vehicles(Clock.System.now()).firstOrNull { it.vehicle.vehicleId == vehicleId }
+        val v = (DemoData.vehicles(Clock.System.now()) + transferBuses(ask = false)).firstOrNull { it.vehicle.vehicleId == vehicleId }
         return if (v != null) ApiResult.Success(v) else ApiResult.Failure(ApiError.NOT_FOUND)
     }
 
     override suspend fun plan(request: JourneyRequest): ApiResult<List<JourneyOption>> {
         delay(700)
         val base = request.departAt ?: Clock.System.now()
-        return ApiResult.Success(DemoData.journeys(base))
+        if (request.fromVehicleId != null) return ApiResult.Success(DemoData.replanFromVehicle(base))
+        return ApiResult.Success(listOf(DemoData.transferJourney(base)) + DemoData.journeys(base))
     }
 
     override suspend fun changes(sinceVersion: Int): ApiResult<ChangeList> {
