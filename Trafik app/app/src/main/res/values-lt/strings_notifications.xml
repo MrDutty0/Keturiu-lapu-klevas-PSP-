@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<resources>
+    <string name="notif_channel_alerts">Kelionės įspėjimai</string>
+    <string name="notif_channel_alerts_desc">Įspėjimai išlipti ir persėdimo įspėjimai kelionės metu. Garsas ir vibracija, taip pat užrakintame ekrane.</string>
+    <string name="notif_channel_ongoing">Vykstanti kelionė</string>
+    <string name="notif_channel_ongoing_desc">Kita stotelė ir kiek stotelių liko, kol įjungta kelionės pagalba.</string>
+
+    <string name="notif_get_off_text">%1$s – jūsų stotelė. Ruoškitės išlipti.</string>
+    <string name="notif_risk_title">Persėdimas į %1$s maršrutą gali nepavykti</string>
+    <string name="notif_faster_title">Rastas greitesnis variantas</string>
+    <string name="notif_ended_title">Kelionės pagalba baigta</string>
+
+    <string name="notif_transfer_title">Persėdimas</string>
+    <string name="notif_final_walk_title">Jau beveik atvykote</string>
+    <string name="notif_final_walk_text">Eikite %1$d min. iki %2$s</string>
+
+    <plurals name="notif_stops_left">
+        <item quantity="one">liko %d stotelė</item>
+        <item quantity="few">liko %d stotelės</item>
+        <item quantity="many">liko %d stotelės</item>
+        <item quantity="other">liko %d stotelių</item>
+    </plurals>
+</resources>
