@@ -81,40 +81,36 @@ suspend fun getResource(client: HttpClient, urlString: String): String {
 }
 
 
-fun parseBusCSV(busCSV: String): List<Bus> {
-    val format = CSVFormat.DEFAULT.builder()
-        .setHeader(
-            "vehicle_type_code",
-            "route",
-            "longitude",
-            "latitude",
-            "speed_kmh",
-            "azimuth_degrees",
-            "vehicle_id_and_flags",
-            "passenger_count",
-            "capacity",
-        )
-        .build()
-
-    val records = format.parse(StringReader(busCSV)).use { it.records }
+fun parseBusCSV(busCSV: String, csvFormat: CSVFormat): List<Bus> {
+    val records = csvFormat.parse(StringReader(busCSV)).use { it.records }
 
     val buses: List<Bus> = records.map { r ->
-        val idAndFlags = r["vehicle_id_and_flags"].split(" ")
-        val flags = idAndFlags.getOrElse(1, { "" })
+        val flags = r["MasinosTipas"]
+        val vehicleTypeId = when (r["Transportas"]) {
+            "Autobusai" -> 3
+            "Troleibusai" -> 11
+            else -> 3
+        }
 
         Bus(
-            vehicleTypeCode = r["vehicle_type_code"].toInt(),
-            route = r["route"],
-            longitude = r["longitude"].toDouble() / 1_000_000,
-            latitude = r["latitude"].toDouble() / 1_000_000,
-            speedKmh = r["speed_kmh"].toInt(),
-            azimuthDegrees = r["azimuth_degrees"].toInt(),
-            vehicleId = idAndFlags.first(),
+            vehicleType = RouteType.getByGtfsOrExtendedGtfsId(vehicleTypeId),
+            route = r["Marsrutas"],
+            vehicleId = r["MasinosNumeris"],
+            longitude = r["Ilguma"].toDouble() / 1_000_000,
+            latitude = r["Platuma"].toDouble() / 1_000_000,
+            speedKmh = r["Greitis"].toInt(),
+            azimuthDegrees = r["Azimutas"].toInt(),
+            tripStartTimeM = if (r["ReisoPradziaMinutemis"].isEmpty()) -1 else r["ReisoPradziaMinutemis"].toInt(),
+            timeDeviationS = if (r["NuokrypisSekundemis"].isEmpty()) -1 else r["NuokrypisSekundemis"].toInt(),
+            measurementTimestampS = r["MatavimoLaikas"].toInt(),
             K = flags.contains("K"),
             W = flags.contains("W"),
             N = flags.contains("N"),
             Z = flags.contains("Z"),
             D = flags.contains("D"),
+            directionType = r["KryptiesTipas"].lowercase().replace(">","-"),
+            directionName = r["KryptiesPavadinimas"],
+            gtfsTripId = r["ReisoIdGTFS"],
         )
     }
 
@@ -256,7 +252,7 @@ fun parseTripCSV(tripCSV: String, csvFormat: CSVFormat): List<Trip>  {
 
 fun Application.startPolling() {
     val client = HttpClient(CIO)
-    val csvFormat = CSVFormat.DEFAULT.builder().setHeader().build()
+    val csvFormat = CSVFormat.DEFAULT.builder().setHeader().setAllowMissingColumnNames(true).build()
 
     monitor.subscribe(ApplicationStopped) { client.close() }
 
@@ -281,8 +277,8 @@ fun Application.startPolling() {
     launch {
         while (isActive) {
             try {
-                val busCSV: String = getResource(client, "https://m.stops.lt/vilnius/gps.txt")
-                currentVehicles = parseBusCSV(busCSV)
+                val busCSV: String = getResource(client, "https://www.stops.lt/vilnius/gps_full.txt")
+                currentVehicles = parseBusCSV(busCSV, csvFormat)
             } catch (e: CancellationException) {
                 throw(e)
             }
