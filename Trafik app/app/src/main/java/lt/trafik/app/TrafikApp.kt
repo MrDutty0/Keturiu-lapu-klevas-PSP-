@@ -1,18 +1,20 @@
 package lt.trafik.app
 
 import android.app.Application
+import android.util.Log
 import androidx.compose.runtime.staticCompositionLocalOf
-import lt.trafik.app.data.*
-import lt.trafik.app.device.*
-import lt.trafik.app.ride.*
-import lt.trafik.app.ui.tier3.NoopVehicleDetector
-import lt.trafik.app.ui.tier3.VehicleDetector
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.datetime.Clock
+import lt.trafik.app.data.*
+import lt.trafik.app.device.*
+import lt.trafik.app.ride.*
+import lt.trafik.app.ride.android.AndroidPositionSource
+import lt.trafik.app.ride.android.AndroidRideNotifier
 import lt.trafik.app.ride.engine.*
-import lt.trafik.app.ride.android.*
+import lt.trafik.app.ui.tier3.NoopVehicleDetector
+import lt.trafik.app.ui.tier3.VehicleDetector
 import kotlin.time.Duration.Companion.seconds
 
 object FeatureFlags {
@@ -22,6 +24,7 @@ object FeatureFlags {
 
 /**
  * The only place that decides fake vs real. Everything else asks the container.
+ * Composition Root: the ONLY place that knows concrete classes (DIP).
  * Backend / engine owners: change the flags in app/build.gradle.kts, not this file.
  */
 class AppContainer(app: Application) {
@@ -31,20 +34,22 @@ class AppContainer(app: Application) {
     val location: LocationRepository = if (BuildConfig.USE_FAKE_LOCATION) FakeLocationRepository() else AndroidLocationRepository(app)
     val connectivity: ConnectivityMonitor = AndroidConnectivityMonitor(app)
 
-    /** TODO(engine owner): return your RideController (wrapping InRideSession) when USE_FAKE_RIDE = false. */
+    /** Lives as long as the app; a ride must not die with a screen or a ViewModel. */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
-    private val positions: PositionSource =
-        if (BuildConfig.USE_FAKE_LOCATION)
-            ReplayPositionSource(
-                ReplayPositionSource.parseCsv(app.assets.open("traces/demo_5G.csv").bufferedReader().readText()),
-                speedUp = 3.0,
-            )
-        else AndroidPositionSource(app)
-
+    /** Demo replay runs 3x faster than real time, so the engine's timers are shortened the same way (steps 3 and 5). */
     private val rideConfig =
-        if (BuildConfig.USE_FAKE_LOCATION) RideConfig(transferCheckInterval = 5.seconds, vehiclePollInterval = 3.seconds)
+        if (BuildConfig.USE_FAKE_LOCATION) RideConfig(transferCheckInterval = 5.seconds, vehiclePollInterval = 3.seconds, replaySpeedUp = 3.0)
         else RideConfig()
+
+    /** Demo: one recorded trace per vehicle leg (5G, then 16 or 35). Real: phone GPS. */
+    private val positions: PositionSource =
+        if (BuildConfig.USE_FAKE_LOCATION) ReplayPositionSource(
+            *ReplayPositionSource.parseLegs(app.assets.open("traces/demo_transfer.csv").bufferedReader().readText()).toTypedArray(),
+            speedUp = rideConfig.replaySpeedUp,
+            log = { Log.d("TrafikReplay", it) },
+        )
+        else AndroidPositionSource(app)
 
     val ride: RideController = if (BuildConfig.USE_FAKE_RIDE) FakeRideController() else EngineRideController(
         sessions = InRideSessionFactory(
@@ -52,14 +57,13 @@ class AppContainer(app: Application) {
             routes = ServerRouteLoader(api),
             positions = positions,
             clock = Clock.System,
-            config = RideConfig(),
+            config = rideConfig,
             fasterAlternativesEnabled = FeatureFlags.tier2,
         ),
-        mapper = RideUiStateMapper(Clock.System, RideConfig()),
+        mapper = RideUiStateMapper(Clock.System, rideConfig),
         alerts = AlertDispatcher(AndroidRideNotifier(app), store.settings),
         scope = appScope,
     )
-
 
     /** Tier 3 (S-6/S-7). Replace NoopVehicleDetector with the real detector. */
     val detector: VehicleDetector = NoopVehicleDetector

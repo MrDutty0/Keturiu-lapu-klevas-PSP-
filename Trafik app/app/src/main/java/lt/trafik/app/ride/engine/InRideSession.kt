@@ -51,6 +51,8 @@ class InRideSession internal constructor(
     val snapshot: StateFlow<SessionSnapshot> = _snapshot.asStateFlow()
 
     private var tracker: RideTracker? = null
+    private var positionsJob: Job? = null
+    private var boarding: Job? = null
     private var arrivedAtExit = false
     private val dismissed = mutableSetOf<String>()
     private val rejectedVehicles = mutableSetOf<String>()
@@ -59,28 +61,36 @@ class InRideSession internal constructor(
     fun start() {
         scope.launch {
             beginLeg(_snapshot.value.vehicle, legIndex = 0)
-            launch { positions.fixes().collect(::onFix) }
+            followPositions()
             launch { every(config.vehiclePollInterval) { refreshVehicle() } }
             if (_snapshot.value.guided) launch { every(config.transferCheckInterval) { checkTransfer() } }
             if (_snapshot.value.guided && fasterAlternativesEnabled) launch { every(config.transferCheckInterval) { checkFaster() } }
         }
     }
+
     fun stop() = job.cancel()
 
     fun dismissAlert(alertId: String) {
         dismissed += alertId
         _snapshot.update { if (it.alert?.id == alertId) it.copy(alert = null) else it }
     }
+
     fun replaceJourney(option: JourneyOption) {
         val before = _snapshot.value
         val passedStopId = before.stops.getOrNull(before.lastPassed)?.id
         _snapshot.update { it.copy(journey = option, alert = null) }
         scope.launch { beginLeg(_snapshot.value.vehicle, legIndex = 0, resumeAfterStopId = passedStopId) }
     }
+
     fun confirmNextVehicle() {
         val proposed = (_snapshot.value.phase as? RidePhase.Transfer)?.proposedVehicle ?: return
-        scope.launch { beginLeg(proposed, _snapshot.value.legIndex + 1) }
+        if (boarding?.isActive == true) return
+        boarding = scope.launch {
+            beginLeg(proposed, _snapshot.value.legIndex + 1)
+            followPositions()
+        }
     }
+
     fun rejectNextVehicle() {
         val phase = _snapshot.value.phase as? RidePhase.Transfer ?: return
         phase.proposedVehicle?.let { rejectedVehicles += it.vehicle.vehicleId }
@@ -104,6 +114,12 @@ class InRideSession internal constructor(
         }
     }
 
+    private fun followPositions() {
+        positionsJob?.cancel()
+        val legIndex = _snapshot.value.legIndex
+        positionsJob = scope.launch { positions.fixesForLeg(legIndex).collect(::onFix) }
+    }
+
     private fun onFix(fix: GpsFix) {
         val t = tracker ?: return
         val snap = _snapshot.value
@@ -122,6 +138,8 @@ class InRideSession internal constructor(
     private fun onLegCompleted() {
         tracker = null
         arrivedAtExit = false
+        positionsJob?.cancel()
+        positionsJob = null
         val snap = _snapshot.value
         val journey = snap.journey ?: return
         val next = journey.vehicleLegs.getOrNull(snap.legIndex + 1)
@@ -130,7 +148,7 @@ class InRideSession internal constructor(
             _snapshot.update { it.copy(alert = null,
                 phase = RidePhase.FinalWalk(journey.legs.last().to.name, finalWalk?.walkMinutes ?: 0)) }
             scope.launch {
-                delay(finalWalk?.let { it.arrival - it.departure } ?: Duration.ZERO)
+                delay((finalWalk?.let { it.arrival - it.departure } ?: Duration.ZERO) / config.replaySpeedUp)
                 _snapshot.update { it.copy(finished = true) }
             }
             return
@@ -163,7 +181,6 @@ class InRideSession internal constructor(
         val id = _snapshot.value.vehicle.vehicle.vehicleId
         (api.vehicle(id) as? ApiResult.Success)?.value?.let { v -> _snapshot.update { it.copy(vehicle = v) } }
     }
-
 
     private suspend fun checkTransfer() {
         val snap = _snapshot.value

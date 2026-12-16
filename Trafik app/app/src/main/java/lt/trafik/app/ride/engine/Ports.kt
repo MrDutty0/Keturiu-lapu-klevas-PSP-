@@ -11,9 +11,20 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
+data class GpsFix(
+    val point: LatLon,
+    val accuracyM: Float,
+    val speedMps: Float?,
+    val time: Instant,
+)
+
 interface PositionSource {
     fun fixes(): Flow<GpsFix>
+
+    fun fixesForLeg(legIndex: Int): Flow<GpsFix> = fixes()
 }
+
+data class RouteStop(val id: String, val name: String, val point: LatLon)
 
 interface RouteLoader {
     suspend fun stopsFor(vehicle: VehicleInfo, leg: Leg?): List<RouteStop>?
@@ -24,15 +35,6 @@ interface RideNotifier {
     fun alert(alert: RideAlert)
     fun clear()
 }
-
-data class GpsFix(
-    val point: LatLon,
-    val accuracyM: Float,
-    val speedMps: Float?,
-    val time: Instant,
-)
-
-data class RouteStop(val id: String, val name: String, val point: LatLon)
 
 data class RideConfig(
     val transferCheckInterval: Duration = 30.seconds,
@@ -47,4 +49,5 @@ data class RideConfig(
     val busSpeedMps: Double = 6.0,
     val walkingMaxMps: Float = 2.5f,
     val proposeVehicleWithinM: Double = 150.0,
+    val replaySpeedUp: Double = 1.0,
 )
