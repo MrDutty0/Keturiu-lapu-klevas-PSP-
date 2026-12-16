@@ -117,7 +117,7 @@ class RideUiStateMapper(private val clock: Clock, private val config: RideConfig
         val leg = s.currentLeg
         if (leg != null) {
             val total = cumulative.last().coerceAtLeast(1.0)
-            val delay = (s.vehicle.vehicle.delay ?: 0).seconds
+            val delay = leg.unplannedDelay(s.vehicle.vehicle.delay)
             return cumulative.map { d -> leg.departure + (leg.arrival - leg.departure) * (d / total) + delay }
         }
         val now = clock.now()
@@ -131,7 +131,7 @@ class RideUiStateMapper(private val clock: Clock, private val config: RideConfig
         val current = s.currentLeg ?: return null
         val next = journey.vehicleLegs.getOrNull(s.legIndex + 1) ?: return null
         val walk = journey.legs.getOrNull(journey.legs.indexOf(next) - 1)?.takeIf { it.mode == LegMode.WALK }
-        val arrival = current.arrival + (s.vehicle.vehicle.delay ?: 0).seconds
+        val arrival = current.arrival + current.unplannedDelay(s.vehicle.vehicle.delay)
         return TransferInfo(
             lineNumber = next.lineNumber.orEmpty(),
             departure = next.departure,

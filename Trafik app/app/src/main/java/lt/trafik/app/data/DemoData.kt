@@ -112,16 +112,17 @@ object DemoData {
         ))
     }
 
+    /** Planned from the late 5G with real-time data: its 12 min already include the 4 min delay (Leg.delay). */
     fun replanFromVehicle(base: Instant): List<JourneyOption> {
         fun t(m: Int) = base + m.minutes
         val r1 = option("replan-16", listOf(
-            leg(LegMode.BUS, place("katedros"), place("kalvariju"), t(0), 12, true, l5G, "Santariškės").copy(stopIds = stops5G),
+            leg(LegMode.BUS, place("katedros"), place("kalvariju"), t(0), 12, true, l5G, "Santariškės").copy(stopIds = stops5G, delay = 240),
             leg(LegMode.WALK, place("kalvariju"), place("kalvariju"), t(12), 1, true),
             leg(LegMode.BUS, place("kalvariju"), place("didlaukio"), t(19), 7, true, l16, "Žalgirio g.").copy(stopIds = stopsSecondLeg),
             leg(LegMode.WALK, place("didlaukio"), destination, t(26), 2, true),
         ))
         val r2 = option("replan-35-later", listOf(
-            leg(LegMode.BUS, place("katedros"), place("kalvariju"), t(0), 12, true, l5G, "Santariškės").copy(stopIds = stops5G),
+            leg(LegMode.BUS, place("katedros"), place("kalvariju"), t(0), 12, true, l5G, "Santariškės").copy(stopIds = stops5G, delay = 240),
             leg(LegMode.WALK, place("kalvariju"), place("kalvariju"), t(12), 1, true),
             leg(LegMode.BUS, place("kalvariju"), place("didlaukio"), t(22), 6, false, l35, "Santariškės").copy(stopIds = stopsSecondLeg),
             leg(LegMode.WALK, place("didlaukio"), destination, t(28), 2, true),

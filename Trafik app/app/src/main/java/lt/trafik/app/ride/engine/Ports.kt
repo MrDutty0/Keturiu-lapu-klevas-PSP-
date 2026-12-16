@@ -30,6 +30,15 @@ interface RouteLoader {
     suspend fun stopsFor(vehicle: VehicleInfo, leg: Leg?): List<RouteStop>?
 }
 
+/** Live vehicle data the ride needs. Only the 2 calls InRideSession uses, not the whole ServerApi (ISP). */
+interface VehicleFeed {
+    /** Latest position/delay of one vehicle; null if the server could not answer. */
+    suspend fun vehicle(vehicleId: String): VehicleInfo?
+
+    /** All vehicles currently running on [lineNumber]; empty if none or on error. */
+    suspend fun vehiclesOnLine(lineNumber: String): List<VehicleInfo>
+}
+
 interface RideNotifier {
     fun showOngoing(state: RideUiState)
     fun alert(alert: RideAlert)

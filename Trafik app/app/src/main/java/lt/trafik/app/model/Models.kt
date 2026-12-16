@@ -113,6 +113,11 @@ data class Leg(
     val departure: Instant,
     val arrival: Instant,
     val isRealtime: Boolean,
+    /**
+     * Vehicle delay (s) ALREADY INCLUDED in [departure]/[arrival] when the planner used real-time data.
+     * null = times are scheduled. The in-ride engine only adds the delay that appeared after planning.
+     */
+    val delay: DurationSec? = null,
     val lineId: String? = null,
     val lineNumber: String? = null,
     val tripId: String? = null,

@@ -10,6 +10,13 @@ import kotlin.time.Duration.Companion.seconds
 
 private fun <T> ApiResult<T>.orNull(): T? = (this as? ApiResult.Success)?.value
 
+/** [VehicleFeed] backed by the server API. */
+class ServerVehicleFeed(private val api: ServerApi) : VehicleFeed {
+    override suspend fun vehicle(vehicleId: String): VehicleInfo? = api.vehicle(vehicleId).orNull()
+    override suspend fun vehiclesOnLine(lineNumber: String): List<VehicleInfo> =
+        api.vehiclesOnLine(lineNumber).orNull().orEmpty()
+}
+
 class ServerRouteLoader(private val api: ServerApi) : RouteLoader {
     override suspend fun stopsFor(vehicle: VehicleInfo, leg: Leg?): List<RouteStop>? {
         val details = api.lineDetails(vehicle.vehicle.lineId).orNull() ?: return null
@@ -50,7 +57,8 @@ class TransferWatch(
         val delay = delaySec.seconds
         val board = next.from.stopId?.let { api.stopBoard(it).orNull() }
         val nextDeparture = board?.departures?.firstOrNull { it.tripId == next.tripId }?.time ?: next.departure
-        val check = evaluator.evaluate(current.arrival + delay, walkBetween(journey, current, next), nextDeparture)
+        val arrival = current.arrival + current.unplannedDelay(delaySec)   // a real-time plan already holds part of the delay
+        val check = evaluator.evaluate(arrival, walkBetween(journey, current, next), nextDeparture)
         if (!check.atRisk) return null
         return RideAlert.TransferAtRisk(
             id = "risk-${next.tripId ?: legIndex}",

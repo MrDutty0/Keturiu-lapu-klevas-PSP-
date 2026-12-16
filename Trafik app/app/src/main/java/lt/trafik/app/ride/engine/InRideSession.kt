@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
-import lt.trafik.app.data.ApiResult
 import lt.trafik.app.data.ServerApi
 import lt.trafik.app.model.*
 import lt.trafik.app.ride.RideAlert
@@ -32,13 +31,14 @@ data class SessionSnapshot(
 class InRideSession internal constructor(
     vehicle: VehicleInfo,
     journey: JourneyOption?,
-    private val api: ServerApi,
+    private val vehicles: VehicleFeed,
     private val routes: RouteLoader,
     private val positions: PositionSource,
     private val transferWatch: TransferWatch,
     private val replan: ReplanAdvisor,
     private val getOffRule: GetOffRule,
     private val fasterPolicy: FasterAlternativePolicy,
+    private val nextVehicleMatcher: NextVehicleMatcher,
     private val fasterAlternativesEnabled: Boolean,
     private val clock: Clock,
     private val config: RideConfig,
@@ -103,7 +103,7 @@ class InRideSession internal constructor(
         val resumed = resumeAfterStopId?.let { id -> stops.indexOfFirst { it.id == id } } ?: -1
         val initialPassed = when {
             resumed >= 0 -> resumed
-            leg == null && stops.size >= 2 -> 0
+            stops.size >= 2 -> 0      // the rider is on board, so the first stop (boarding stop / one back) is passed
             else -> -1
         }
         tracker = if (stops.size >= 2) RideTracker(stops, config, initialPassed) else null
@@ -165,11 +165,7 @@ class InRideSession internal constructor(
         while (_snapshot.value.phase is RidePhase.Transfer) {
             val phase = _snapshot.value.phase as RidePhase.Transfer
             if (phase.proposedVehicle == null) {
-                val vehicles = (api.vehiclesOnLine(number) as? ApiResult.Success)?.value.orEmpty()
-                val candidate = vehicles
-                    .filter { it.vehicle.vehicleId !in rejectedVehicles }
-                    .filter { distanceM(LatLon(it.vehicle.lat, it.vehicle.lon), next.from.point) <= config.proposeVehicleWithinM }
-                    .let { list -> list.firstOrNull { it.vehicle.tripId == next.tripId } ?: list.firstOrNull { it.headsign == next.headsign } }
+                val candidate = nextVehicleMatcher.pick(vehicles.vehiclesOnLine(number), next, rejectedVehicles)
                 if (candidate != null) _snapshot.update { it.copy(phase = phase.copy(proposedVehicle = candidate)) }
             }
             delay(config.vehiclePollInterval)
@@ -179,7 +175,7 @@ class InRideSession internal constructor(
     private suspend fun refreshVehicle() {
         if (_snapshot.value.phase !is RidePhase.OnVehicle) return
         val id = _snapshot.value.vehicle.vehicle.vehicleId
-        (api.vehicle(id) as? ApiResult.Success)?.value?.let { v -> _snapshot.update { it.copy(vehicle = v) } }
+        vehicles.vehicle(id)?.let { v -> _snapshot.update { it.copy(vehicle = v) } }
     }
 
     private suspend fun checkTransfer() {
@@ -232,9 +228,12 @@ class InRideSessionFactory(
     private val transferWatch = TransferWatch(api, TransferRiskEvaluator(config.boardingMargin), replan)
     private val getOffRule = GetOffRule(config.walkingMaxMps)
     private val fasterPolicy = FasterAlternativePolicy(config.fasterAltMinSaving, config.fasterAltInterval)
+    private val vehicles: VehicleFeed = ServerVehicleFeed(api)
+    private val nextVehicleMatcher = NextVehicleMatcher(config.proposeVehicleWithinM)
 
     fun create(vehicle: VehicleInfo, journey: JourneyOption?, scope: CoroutineScope) = InRideSession(
-        vehicle, journey, api, routes, positions, transferWatch, replan, getOffRule, fasterPolicy,
+        vehicle, journey, vehicles, routes, positions, transferWatch, replan, getOffRule, fasterPolicy,
+        nextVehicleMatcher,
         fasterAlternativesEnabled, clock, config, scope,
     )
 }

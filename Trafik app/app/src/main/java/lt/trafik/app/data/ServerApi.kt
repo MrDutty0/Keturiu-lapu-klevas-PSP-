@@ -41,7 +41,11 @@ interface ServerApi {
     /** GET /vehicles/{vehicleId}   (BF-03, used by the in-ride engine every 15 s). */
     suspend fun vehicle(vehicleId: String): ApiResult<VehicleInfo>
 
-    /** POST /journeys   (M-4..M-10, M-15, S-5). Sorted by arrival (or departure, latest first for arriveBy). */
+    /**
+     * POST /journeys   (M-4..M-10, M-15, S-5). Sorted by arrival (or departure, latest first for arriveBy).
+     * If a leg's times use real-time data, set Leg.isRealtime = true AND Leg.delay = the delay (s) you added,
+     * otherwise the app adds the vehicle delay a second time (false "transfer at risk" warnings).
+     */
     suspend fun plan(request: JourneyRequest): ApiResult<List<JourneyOption>>
 
     /** GET /changes?sinceVersion={id}   (Tier 3, S-9). */
