@@ -13,6 +13,8 @@ import com.example.model.Shape
 import com.example.model.Stop
 import com.example.model.StopTime
 import com.example.model.Trip
+import com.example.planner.TimetableSnapshot
+import com.example.planner.journeyPlanningService
 import io.ktor.server.application.Application
 import io.ktor.client.*
 import io.ktor.client.engine.cio.*
@@ -259,14 +261,60 @@ fun Application.startPolling() {
     launch {
         try {
             val files = getZippedGtfs(client)
+            val calendarFile = files["calendar.txt"]
+            val newCalendar = if (calendarFile != null) {
+                parseCalendarCSV(calendarFile, csvFormat)
+            } else {
+                emptyList()
+            }
 
-            files["calendar.txt"]?.let {calendar = parseCalendarCSV(it, csvFormat)}
-            files["calendar_dates.txt"]?.let {calendarDates = parseCalendarDatesCSV(it, csvFormat)}
-            files["routes.txt"]?.let {routes = parseRouteCSV(it, csvFormat)}
-            files["shapes.txt"]?.let {shapes = parseShapeCSV(it, csvFormat)}
-            files["stops.txt"]?.let {stops = parseStopCSV(it, csvFormat)}
-            files["stop_times.txt"]?.let {stopTimes = parseStopTimeCSV(it, csvFormat)}
-            files["trips.txt"]?.let {trips = parseTripCSV(it, csvFormat)}
+            val calendarDatesFile = files["calendar_dates.txt"]
+            val newCalendarDates = if (calendarDatesFile != null) {
+                parseCalendarDatesCSV(calendarDatesFile, csvFormat)
+            } else {
+                emptyList()
+            }
+
+            val routesFile = files["routes.txt"]
+                ?: throw IllegalArgumentException("GTFS feed is missing routes.txt")
+            val newRoutes = parseRouteCSV(routesFile, csvFormat)
+
+            val shapesFile = files["shapes.txt"]
+            val newShapes = if (shapesFile != null) {
+                parseShapeCSV(shapesFile, csvFormat)
+            } else {
+                emptyList()
+            }
+
+            val stopsFile = files["stops.txt"]
+                ?: throw IllegalArgumentException("GTFS feed is missing stops.txt")
+            val newStops = parseStopCSV(stopsFile, csvFormat)
+
+            val stopTimesFile = files["stop_times.txt"]
+                ?: throw IllegalArgumentException("GTFS feed is missing stop_times.txt")
+            val newStopTimes = parseStopTimeCSV(stopTimesFile, csvFormat)
+
+            val tripsFile = files["trips.txt"]
+                ?: throw IllegalArgumentException("GTFS feed is missing trips.txt")
+            val newTrips = parseTripCSV(tripsFile, csvFormat)
+
+            val snapshot = TimetableSnapshot(
+                stops = newStops,
+                stopTimes = newStopTimes,
+                trips = newTrips,
+                routes = newRoutes,
+                calendars = newCalendar,
+                calendarDates = newCalendarDates,
+            )
+            journeyPlanningService.publish(snapshot)
+
+            calendar = newCalendar
+            calendarDates = newCalendarDates
+            routes = newRoutes
+            shapes = newShapes
+            stops = newStops
+            stopTimes = newStopTimes
+            trips = newTrips
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
