@@ -10,7 +10,6 @@ import kotlin.time.Duration.Companion.seconds
 
 private fun <T> ApiResult<T>.orNull(): T? = (this as? ApiResult.Success)?.value
 
-/** [VehicleFeed] backed by the server API. */
 class ServerVehicleFeed(private val api: ServerApi) : VehicleFeed {
     override suspend fun vehicle(vehicleId: String): VehicleInfo? = api.vehicle(vehicleId).orNull()
     override suspend fun vehiclesOnLine(lineNumber: String): List<VehicleInfo> =
