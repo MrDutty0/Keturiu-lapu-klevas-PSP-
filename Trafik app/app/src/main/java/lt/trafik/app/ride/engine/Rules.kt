@@ -34,11 +34,6 @@ class FasterAlternativePolicy(private val minSaving: Duration, private val inter
     }
 }
 
-/**
- * BF-03 step 6: which vehicle to propose for the next leg ("Are you on line X now?").
- * Must be close to the transfer stop and not rejected by the user; prefers the planned trip,
- * then the same headsign.
- */
 class NextVehicleMatcher(private val maxDistanceM: Double) {
     fun pick(vehicles: List<VehicleInfo>, next: Leg, rejected: Set<String>): VehicleInfo? {
         val near = vehicles
@@ -48,10 +43,6 @@ class NextVehicleMatcher(private val maxDistanceM: Double) {
     }
 }
 
-/**
- * Delay to add to this leg's times: the vehicle's current delay minus what the planner already put
- * into them ([Leg.delay], real-time plans). Negative when the vehicle caught up since planning.
- */
 internal fun Leg.unplannedDelay(vehicleDelaySec: Int?): Duration = ((vehicleDelaySec ?: 0) - (delay ?: 0)).seconds
 
 internal val RideAlert.priority: Int get() = when (this) {
