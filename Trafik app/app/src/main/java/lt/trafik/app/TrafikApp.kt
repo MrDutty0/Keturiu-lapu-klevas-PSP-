@@ -38,7 +38,12 @@ class AppContainer(app: Application) {
 
     /** Demo replay runs 3x faster than real time, so the engine's timers are shortened the same way (steps 3 and 5). */
     private val rideConfig =
-        if (BuildConfig.USE_FAKE_LOCATION) RideConfig(transferCheckInterval = 5.seconds, vehiclePollInterval = 3.seconds, replaySpeedUp = 8.0)
+        if (BuildConfig.USE_FAKE_LOCATION) RideConfig(
+            transferCheckInterval = 5.seconds, vehiclePollInterval = 3.seconds, replaySpeedUp = 8.0,
+            // Simulated GPS reaches the transfer stop long before real buses do, so with the real backend
+            // propose the next bus of the line while it is still on its way (1.5 km), not only at the stop (150 m).
+            proposeVehicleWithinM = 1_500.0,
+        )
         else RideConfig()
 
     /**
