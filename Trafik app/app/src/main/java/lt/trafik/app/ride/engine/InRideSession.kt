@@ -116,8 +116,8 @@ class InRideSession internal constructor(
 
     private fun followPositions() {
         positionsJob?.cancel()
-        val legIndex = _snapshot.value.legIndex
-        positionsJob = scope.launch { positions.fixesForLeg(legIndex).collect(::onFix) }
+        val snap = _snapshot.value
+        positionsJob = scope.launch { positions.fixesAlong(snap.legIndex, snap.stops).collect(::onFix) }
     }
 
     private fun onFix(fix: GpsFix) {
