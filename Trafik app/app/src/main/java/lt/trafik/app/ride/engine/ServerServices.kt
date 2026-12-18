@@ -19,17 +19,13 @@ class ServerVehicleFeed(private val api: ServerApi) : VehicleFeed {
 class ServerRouteLoader(private val api: ServerApi) : RouteLoader {
     override suspend fun stopsFor(vehicle: VehicleInfo, leg: Leg?): List<RouteStop>? {
         val details = api.lineDetails(vehicle.vehicle.lineId).orNull() ?: return null
-        fun Stop.toRouteStop() = RouteStop(id, name, LatLon(lat, lon))
-        if (leg != null && leg.stopIds.isNotEmpty()) {
-            // Guided: the planner already gave the leg's stops. Look them up in every direction/variant of the line,
-            // so a headsign that differs between planner and live feed cannot pick the wrong variant.
-            val byId = details.directions.flatMap { it.stops }.associateBy { it.id }
-            return leg.stopIds.mapNotNull { byId[it]?.toRouteStop() }.takeIf { it.size >= 2 }
-        }
         val direction = details.directions.firstOrNull { it.headsign == vehicle.headsign }
-            ?: details.directions.firstOrNull { d -> d.stops.any { it.id == vehicle.vehicle.nextStopId } }
             ?: details.directions.firstOrNull() ?: return null
-        val all = direction.stops.map { it.toRouteStop() }
+        val all = direction.stops.map { RouteStop(it.id, it.name, LatLon(it.lat, it.lon)) }
+        if (leg != null && leg.stopIds.isNotEmpty()) {
+            val byId = all.associateBy { it.id }
+            return leg.stopIds.mapNotNull { byId[it] }.takeIf { it.size >= 2 }
+        }
         val next = all.indexOfFirst { it.id == vehicle.vehicle.nextStopId }
         return all.drop((next - 1).coerceAtLeast(0)).takeIf { it.size >= 2 }
     }
