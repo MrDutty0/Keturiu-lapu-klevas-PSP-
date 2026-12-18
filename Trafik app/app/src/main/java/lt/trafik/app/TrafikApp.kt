@@ -28,8 +28,7 @@ object FeatureFlags {
  * Backend / engine owners: change the flags in app/build.gradle.kts, not this file.
  */
 class AppContainer(app: Application) {
-    val api: ServerApi = if (BuildConfig.USE_FAKE_API) FakeServerApi()
-    else TODO("Backend/network owner: return your ServerApi implementation here")
+    val api: ServerApi = if (BuildConfig.USE_FAKE_API) FakeServerApi() else HttpServerApi(BuildConfig.API_BASE_URL)
     val store: LocalStore = PrefsLocalStore(app)
     val location: LocationRepository = if (BuildConfig.USE_FAKE_LOCATION) FakeLocationRepository() else AndroidLocationRepository(app)
     val connectivity: ConnectivityMonitor = AndroidConnectivityMonitor(app)

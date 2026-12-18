@@ -18,7 +18,9 @@ android {
 
         // ---- INTEGRATION SWITCHES -------------------------------------------------------
         // The UI runs on fakes until the real parts exist. Flip each to "false" when ready.
-        buildConfigField("boolean", "USE_FAKE_API", "true")        // false -> AppContainer asks the backend owner for a ServerApi
+        buildConfigField("boolean", "USE_FAKE_API", "true")        // false -> HttpServerApi talks to the backend at API_BASE_URL
+        // Backend address: 10.0.2.2 is the computer running the emulator. For a phone use -PapiBaseUrl=http://<computer IP>:8080/v1
+        buildConfigField("String", "API_BASE_URL", "\"${providers.gradleProperty("apiBaseUrl").getOrElse("http://10.0.2.2:8080/v1")}\"")
         buildConfigField("boolean", "USE_FAKE_LOCATION", "true")   // true = always "Vilnius cathedral"
         buildConfigField("boolean", "USE_FAKE_RIDE", "false")      // true = simulated ride; false = real in-ride engine
         // ---- MAP ------------------------------------------------------------------------
