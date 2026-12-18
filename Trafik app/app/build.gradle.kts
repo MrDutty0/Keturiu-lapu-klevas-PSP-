@@ -17,11 +17,10 @@ android {
         versionName = "0.1"
 
         // ---- INTEGRATION SWITCHES -------------------------------------------------------
-        // The UI runs on fakes until the real parts exist. Flip each to "false" when ready.
-        buildConfigField("boolean", "USE_FAKE_API", "true")        // false -> HttpServerApi talks to the backend at API_BASE_URL
+        // USE_FAKE_API is set per flavor below. Override the others with -P, e.g. -PfakeLocation=false.
         // Backend address: 10.0.2.2 is the computer running the emulator. For a phone use -PapiBaseUrl=http://<computer IP>:8080/v1
         buildConfigField("String", "API_BASE_URL", "\"${providers.gradleProperty("apiBaseUrl").getOrElse("http://10.0.2.2:8080/v1")}\"")
-        buildConfigField("boolean", "USE_FAKE_LOCATION", "true")   // true = always "Vilnius cathedral"
+        buildConfigField("boolean", "USE_FAKE_LOCATION", providers.gradleProperty("fakeLocation").getOrElse("true"))   // true = always "Vilnius cathedral"
         buildConfigField("boolean", "USE_FAKE_RIDE", "false")      // true = simulated ride; false = real in-ride engine
         // ---- MAP ------------------------------------------------------------------------
         // true = real MapLibre map, false = offline grey placeholder.
@@ -32,6 +31,21 @@ android {
         // ---- TIER SWITCHES (cut rule: drop Tier 3 first, then Tier 2) ---------------------
         buildConfigField("boolean", "TIER2", "true")
         buildConfigField("boolean", "TIER3", "false")
+    }
+
+    // live = real backend; demo = sample data and the recorded ride. Both can be installed side by side.
+    flavorDimensions += "data"
+    productFlavors {
+        create("live") {
+            dimension = "data"
+            isDefault = true
+            buildConfigField("boolean", "USE_FAKE_API", "false")
+        }
+        create("demo") {
+            dimension = "data"
+            applicationIdSuffix = ".demo"
+            buildConfigField("boolean", "USE_FAKE_API", "true")
+        }
     }
 
     buildFeatures { compose = true; buildConfig = true }
