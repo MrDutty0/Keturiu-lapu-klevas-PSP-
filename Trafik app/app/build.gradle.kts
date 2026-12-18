@@ -20,7 +20,7 @@ android {
         // USE_FAKE_API is set per flavor below. Override the others with -P, e.g. -PfakeLocation=false.
         // Backend address: 10.0.2.2 is the computer running the emulator. For a phone use -PapiBaseUrl=http://<computer IP>:8080/v1
         buildConfigField("String", "API_BASE_URL", "\"${providers.gradleProperty("apiBaseUrl").getOrElse("http://10.0.2.2:8080/v1")}\"")
-        buildConfigField("boolean", "USE_FAKE_LOCATION", providers.gradleProperty("fakeLocation").getOrElse("true"))   // true = always "Vilnius cathedral"
+        buildConfigField("boolean", "USE_FAKE_LOCATION", "false")   // true = always "Vilnius cathedral"
         buildConfigField("boolean", "USE_FAKE_RIDE", "false")      // true = simulated ride; false = real in-ride engine
         // ---- MAP ------------------------------------------------------------------------
         // true = real MapLibre map, false = offline grey placeholder.
