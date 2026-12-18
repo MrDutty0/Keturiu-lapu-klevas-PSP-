@@ -59,6 +59,7 @@ fun stopBoard(stopId: String): StopBoard? {
     )
 }
 
+// Closest stops within 600 m that have a departure in the next hour.
 fun nearestStops(lat: Double, lon: Double): List<NearbyStop> {
     val used = stopTimesByStop()
     return stops.asSequence()
@@ -66,10 +67,11 @@ fun nearestStops(lat: Double, lon: Double): List<NearbyStop> {
         .map { it to distanceM(lat, lon, it.latitude, it.longitude) }
         .filter { it.second <= 600 }
         .sortedBy { it.second }
-        .take(5)
         .map { (stop, distance) ->
             NearbyStop(stop.toApiStop(), distance.roundToInt(), departuresAt(stop.id, windowS = 60 * 60, limit = 3))
         }
+        .filter { it.departures.isNotEmpty() }
+        .take(5)
         .toList()
 }
 
