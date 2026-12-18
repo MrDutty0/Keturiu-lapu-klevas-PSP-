@@ -28,10 +28,17 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import org.apache.commons.csv.CSVFormat
 import java.io.StringReader
+import java.time.LocalTime
+import java.time.ZoneId
 import java.util.zip.ZipInputStream
+import kotlin.math.abs
 
 
 private const val POLL_INTERVAL_MS = 6_000L
+private const val GPS_FULL_URL = "https://www.stops.lt/vilnius/gps_full.txt"
+private const val GPS_URL = "https://www.stops.lt/vilnius/gps.txt"
+// gps_full.txt sometimes stops updating while gps.txt keeps going; older data than this is not used.
+const val MAX_FEED_AGE_S = 300
 
 @Volatile
 var calendar: List<Calendar> = emptyList()
@@ -119,6 +126,47 @@ fun parseBusCSV(busCSV: String, csvFormat: CSVFormat): List<Bus> {
     return buses
 }
 
+
+// Seconds between a feed time (seconds from midnight, Vilnius) and now, wrapped to -12 h..12 h around midnight.
+fun measurementAgeS(measuredAtS: Int, nowS: Int): Int {
+    var age = nowS - measuredAtS
+    if (age > 43_200) age -= 86_400
+    if (age < -43_200) age += 86_400
+    return age
+}
+
+fun isFeedFresh(buses: List<Bus>, nowS: Int): Boolean =
+    buses.any { abs(measurementAgeS(it.measurementTimestampS, nowS)) <= MAX_FEED_AGE_S }
+
+// gps.txt has no header and no trip, delay or time columns:
+// type (1 trolleybus, 2 bus), line, longitude, latitude, speed, azimuth, "vehicle number + flags", ...
+fun parseGpsTxt(gpsTxt: String, measuredAtS: Int): List<Bus> =
+    gpsTxt.lineSequence().filter { it.isNotBlank() }.mapNotNull { line ->
+        val columns = line.split(',')
+        if (columns.size < 7) return@mapNotNull null
+        val vehicle = columns[6].trim().split(' ', limit = 2)
+        val flags = vehicle.getOrElse(1) { "" }
+        Bus(
+            vehicleType = if (columns[0] == "1") RouteType.TROLLEYBUS else RouteType.BUS,
+            gtfsTripId = "",
+            route = columns[1],
+            longitude = columns[2].toDouble() / 1_000_000,
+            latitude = columns[3].toDouble() / 1_000_000,
+            speedKmh = columns[4].toIntOrNull() ?: 0,
+            azimuthDegrees = columns[5].toIntOrNull() ?: 0,
+            vehicleId = vehicle[0],
+            directionType = "",
+            directionName = "",
+            tripStartTimeM = -1,
+            timeDeviationS = -1,
+            measurementTimestampS = measuredAtS,
+            K = flags.contains("K"),
+            W = flags.contains("W"),
+            N = flags.contains("N"),
+            Z = flags.contains("Z"),
+            D = flags.contains("D"),
+        )
+    }.toList()
 
 fun parseCalendarCSV(calendarCSV: String, csvFormat: CSVFormat): List<Calendar> {
     val records = csvFormat.parse(StringReader(calendarCSV)).use { it.records }
@@ -323,10 +371,17 @@ fun Application.startPolling() {
     }
 
     launch {
+        var usingFallback = false
         while (isActive) {
             try {
-                val busCSV: String = getResource(client, "https://www.stops.lt/vilnius/gps_full.txt")
-                currentVehicles = parseBusCSV(busCSV, csvFormat)
+                val fullBuses = parseBusCSV(getResource(client, GPS_FULL_URL), csvFormat)
+                val nowS = LocalTime.now(ZoneId.of("Europe/Vilnius")).toSecondOfDay()
+                val fresh = isFeedFresh(fullBuses, nowS)
+                currentVehicles = if (fresh) fullBuses else parseGpsTxt(getResource(client, GPS_URL), nowS)
+                if (fresh == usingFallback) {
+                    usingFallback = !fresh
+                    environment.log.info(if (fresh) "Using gps_full.txt" else "gps_full.txt is stale; using gps.txt")
+                }
             } catch (e: CancellationException) {
                 throw(e)
             }
