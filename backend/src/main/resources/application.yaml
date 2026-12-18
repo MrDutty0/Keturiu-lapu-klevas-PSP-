@@ -7,3 +7,4 @@ ktor:
       - com.example.SerializationKt.configureSerialization
       - com.example.HttpKt.configureHttp
       - com.example.RoutingKt.configureRouting
+      - com.example.api.AppApiKt.configureAppApi
