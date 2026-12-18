@@ -6,6 +6,7 @@ import com.example.planner.VehicleProgressUnavailableException
 import com.example.planner.journeyPlanningService
 import com.example.routes
 import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.log
 import io.ktor.server.application.Application
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
@@ -14,11 +15,15 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.time.format.DateTimeParseException
 
 // The endpoints the Android app calls (its data/ServerApi.kt). Answers use the classes in AppModels.kt.
 fun Application.configureAppApi() {
     journeyPlanningService.setRealtimeProvider(LiveRealtimeProvider)
+    warmUpPlanner()
 
     routing {
         route("/v1") {
@@ -113,6 +118,22 @@ fun Application.configureAppApi() {
                     call.respond(HttpStatusCode.BadRequest, e.message.orEmpty())
                 }
             }
+        }
+    }
+}
+
+// The first plan after startup is several times slower (the JVM has not optimised the planner yet),
+// so one plan runs in the background as soon as the timetable is ready.
+private fun Application.warmUpPlanner() {
+    launch {
+        while (!journeyPlanningService.isReady()) delay(1_000)
+        try {
+            planJourneys(JourneyRequest(from = LatLon(54.6857, 25.2876), to = LatLon(54.7316, 25.2420)))
+            log.info("Journey planner warmed up")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            log.warn("Journey planner warm-up failed", e)
         }
     }
 }
