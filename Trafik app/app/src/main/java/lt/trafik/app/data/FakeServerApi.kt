@@ -32,6 +32,7 @@ class FakeServerApi(private val clock: Clock = Clock.System) : ServerApi {
         add(SearchResult(SearchResultType.ADDRESS, "Žirmūnų g. 70", null, null, Place("Žirmūnų g. 70", 54.7215, 25.2975)))
         add(SearchResult(SearchResultType.ADDRESS, "Didlaukio g. 47", null, null, DemoData.destination))
         add(SearchResult(SearchResultType.PLACE, "Vilnius Cathedral", "Katedros a.", null, Place("Vilnius Cathedral", 54.6857, 25.2876)))
+        add(SearchResult(SearchResultType.PLACE, "Antakalnis", "Vilnius district", null, DemoData.antakalnis))
     }
 
     override suspend fun search(text: String, lang: String): ApiResult<List<SearchResult>> {
@@ -85,16 +86,19 @@ class FakeServerApi(private val clock: Clock = Clock.System) : ServerApi {
     override suspend fun lineDetails(lineId: String): ApiResult<LineDetails> {
         delay(250)
         val line = DemoData.lines.firstOrNull { it.id == lineId } ?: DemoData.l3G
-        val forward = listOf(
+        // line 7 goes to Antakalnis; every other demo line uses the Stotis - Fabijoniškės corridor
+        val (head, forwardIds) = if (line.id == DemoData.l7.id) "Antakalnis" to DemoData.line7Stops
+        else "Fabijoniškės" to listOf(
             "stotis", "katedros", "zaliasis", "seimyniskiu", "tuskulenu", "kalvariju",
             "zalgirio", "apkasu", "didlaukio", "zirmunu", "fabijon",
-        ).map { DemoData.stop(it) }
+        )
+        val forward = forwardIds.map { DemoData.stop(it) }
         val today = Clock.System.todayIn(zone)
         val times = buildList {
             for (h in 5..22) for (m in listOf(6, 18, 30, 42, 54)) add(LocalDateTime(today, LocalTime(h, m)).toInstant(zone))
         }
         return ApiResult.Success(LineDetails(line, listOf(
-            LineDirection(0, "Fabijoniškės", forward, times),
+            LineDirection(0, head, forward, times),
             LineDirection(1, "Stotis", forward.reversed(), times),
         )))
     }
@@ -120,8 +124,24 @@ class FakeServerApi(private val clock: Clock = Clock.System) : ServerApi {
     override suspend fun plan(request: JourneyRequest): ApiResult<List<JourneyOption>> {
         delay(700)
         val base = request.departAt ?: Clock.System.now()
-        if (request.fromVehicleId != null) return ApiResult.Success(DemoData.replanFromVehicle(base))
+        // second demo route: Antakalnis / trolleybus 7 -> one ride, no transfer
+        val toAntakalnis = near(request.to, DemoData.antakalnis.point, 1500.0)
+        val vehicleId = request.fromVehicleId
+        if (vehicleId != null) {
+            val onLine7 = DemoData.vehicles(base).any { it.vehicle.vehicleId == vehicleId && it.lineNumber == DemoData.l7.number }
+            return ApiResult.Success(
+                if (onLine7 || toAntakalnis) listOf(DemoData.antakalnisFromVehicle(base)) else DemoData.replanFromVehicle(base),
+            )
+        }
+        if (toAntakalnis) return ApiResult.Success(listOf(DemoData.antakalnisJourney(base)))
         return ApiResult.Success(listOf(DemoData.transferJourney(base)) + DemoData.journeys(base))
+    }
+
+    /** Rough flat distance check, enough for picking a demo route. */
+    private fun near(a: LatLon, b: LatLon, meters: Double): Boolean {
+        val dy = (a.lat - b.lat) * 111_000.0
+        val dx = (a.lon - b.lon) * 111_000.0 * kotlin.math.cos(Math.toRadians(a.lat))
+        return dx * dx + dy * dy <= meters * meters
     }
 
     override suspend fun changes(sinceVersion: Int): ApiResult<ChangeList> {

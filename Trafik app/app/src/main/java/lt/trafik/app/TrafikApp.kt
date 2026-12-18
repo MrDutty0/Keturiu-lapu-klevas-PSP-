@@ -38,13 +38,16 @@ class AppContainer(app: Application) {
 
     /** Demo replay runs 3x faster than real time, so the engine's timers are shortened the same way (steps 3 and 5). */
     private val rideConfig =
-        if (BuildConfig.USE_FAKE_LOCATION) RideConfig(transferCheckInterval = 5.seconds, vehiclePollInterval = 3.seconds, replaySpeedUp = 3.0)
+        if (BuildConfig.USE_FAKE_LOCATION) RideConfig(transferCheckInterval = 5.seconds, vehiclePollInterval = 3.seconds, replaySpeedUp = 8.0)
         else RideConfig()
 
-    /** Demo: one recorded trace per vehicle leg (5G, then 16 or 35). Real: phone GPS. */
+    /**
+     * Demo: the recorded trace (5G, then 16 or 35) when the route matches it, otherwise GPS simulated
+     * along the route's stops (e.g. Katedra -> Antakalnis). Real: phone GPS.
+     */
     private val positions: PositionSource =
-        if (BuildConfig.USE_FAKE_LOCATION) ReplayPositionSource(
-            *ReplayPositionSource.parseLegs(app.assets.open("traces/demo_transfer.csv").bufferedReader().readText()).toTypedArray(),
+        if (BuildConfig.USE_FAKE_LOCATION) DemoRidePositionSource(
+            ReplayPositionSource.parseLegs(app.assets.open("traces/demo_transfer.csv").bufferedReader().readText()),
             speedUp = rideConfig.replaySpeedUp,
             log = { Log.d("TrafikReplay", it) },
         )
