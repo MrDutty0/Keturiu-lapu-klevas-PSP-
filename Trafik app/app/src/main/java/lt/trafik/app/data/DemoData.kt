@@ -23,6 +23,12 @@ object DemoData {
         mk("didlaukio", "Didlaukio g.", 54.7160, 25.2890),
         mk("zirmunu", "Žirmūnų žiedas", 54.7230, 25.2900),
         mk("fabijon", "Fabijoniškės", 54.7370, 25.2330),
+        // line 7 towards Antakalnis (second demo route)
+        mk("mindaugo", "Karaliaus Mindaugo tiltas", 54.6883, 25.2895),
+        mk("kalnu", "Kalnų parkas", 54.6879, 25.2990),
+        mk("petro", "Šv. Petro ir Povilo bažnyčia", 54.6923, 25.3055),
+        mk("sapiegos", "L. Sapiegos g.", 54.6955, 25.3105),
+        mk("vileisio", "P. Vileišio g.", 54.6990, 25.3160),
     )
 
     fun stop(id: String): Stop = stops.first { it.id == id }
@@ -128,6 +134,34 @@ object DemoData {
             leg(LegMode.WALK, place("didlaukio"), destination, t(28), 2, true),
         ))
         return listOf(r1, r2)
+    }
+
+    // ---------------- second demo route: My location -> Antakalnis, trolleybus 7, no transfer ----------------
+
+    val antakalnis = Place("Antakalnis", 54.7000, 25.3200)
+
+    /** Line 7 stops in the "Antakalnis" direction (FakeServerApi.lineDetails("7")). */
+    val line7Stops = listOf("stotis", "katedros", "mindaugo", "kalnu", "petro", "sapiegos", "vileisio")
+
+    /** Board at Katedros a., ride 5 stops, get off at P. Vileišio g. */
+    val stops7 = listOf("katedros", "mindaugo", "kalnu", "petro", "sapiegos", "vileisio")
+
+    fun antakalnisJourney(base: Instant): JourneyOption {
+        fun t(m: Int) = base + m.minutes
+        return option("opt-antakalnis", listOf(
+            leg(LegMode.WALK, here, place("katedros"), t(1), 3, true),
+            leg(LegMode.TROLLEYBUS, place("katedros"), place("vileisio"), t(5), 10, true, l7, "Antakalnis").copy(stopIds = stops7),
+            leg(LegMode.WALK, place("vileisio"), antakalnis, t(15), 4, true),
+        ))
+    }
+
+    /** Already on trolleybus 7 ("I'm travelling on bus No. X"): one ride to P. Vileišio g., then walk. No transfer. */
+    fun antakalnisFromVehicle(base: Instant): JourneyOption {
+        fun t(m: Int) = base + m.minutes
+        return option("replan-antakalnis", listOf(
+            leg(LegMode.TROLLEYBUS, place("katedros"), place("vileisio"), t(0), 10, true, l7, "Antakalnis").copy(stopIds = stops7, delay = 60),
+            leg(LegMode.WALK, place("vileisio"), antakalnis, t(10), 4, true),
+        ))
     }
 
     const val TRANSFER_BUS_A_AT_SEC = 35.0

@@ -22,6 +22,9 @@ interface PositionSource {
     fun fixes(): Flow<GpsFix>
 
     fun fixesForLeg(legIndex: Int): Flow<GpsFix> = fixes()
+
+    /** GPS for a leg whose [stops] are known. Real GPS ignores them; a demo source can follow them. */
+    fun fixesAlong(legIndex: Int, stops: List<RouteStop>): Flow<GpsFix> = fixesForLeg(legIndex)
 }
 
 data class RouteStop(val id: String, val name: String, val point: LatLon)
