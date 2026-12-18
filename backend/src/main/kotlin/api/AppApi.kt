@@ -1,17 +1,25 @@
 package com.example.api
 
 import com.example.currentVehicles
+import com.example.planner.TimetableNotReadyException
+import com.example.planner.VehicleProgressUnavailableException
+import com.example.planner.journeyPlanningService
 import com.example.routes
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
+import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.RoutingCall
 import io.ktor.server.routing.get
+import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
+import java.time.format.DateTimeParseException
 
 // The endpoints the Android app calls (its data/ServerApi.kt). Answers use the classes in AppModels.kt.
 fun Application.configureAppApi() {
+    journeyPlanningService.setRealtimeProvider(LiveRealtimeProvider)
+
     routing {
         route("/v1") {
             get("/vehicles/nearby") {
@@ -89,6 +97,21 @@ fun Application.configureAppApi() {
                     return@get
                 }
                 call.respond(details)
+            }
+
+            post("/journeys") {
+                val request = call.receive<JourneyRequest>()
+                try {
+                    call.respond(planJourneys(request))
+                } catch (e: TimetableNotReadyException) {
+                    call.respond(HttpStatusCode.ServiceUnavailable, e.message.orEmpty())
+                } catch (e: VehicleProgressUnavailableException) {
+                    call.respond(HttpStatusCode.ServiceUnavailable, e.message.orEmpty())
+                } catch (e: DateTimeParseException) {
+                    call.respond(HttpStatusCode.BadRequest, "departAt and arriveBy must be ISO-8601 times")
+                } catch (e: IllegalArgumentException) {
+                    call.respond(HttpStatusCode.BadRequest, e.message.orEmpty())
+                }
             }
         }
     }

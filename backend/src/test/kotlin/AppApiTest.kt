@@ -1,5 +1,7 @@
 package com.example
 
+import com.example.api.JourneyOption
+import com.example.api.LegMode
 import com.example.api.LineDetails
 import com.example.api.SearchResult
 import com.example.api.SearchResultType
@@ -19,9 +21,15 @@ import com.example.model.ServiceTime
 import com.example.model.Stop
 import com.example.model.StopTime
 import com.example.model.Trip
+import com.example.planner.TimetableSnapshot
+import com.example.planner.journeyPlanningService
 import io.ktor.client.request.get
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.datetime.toKotlinLocalDate
@@ -32,6 +40,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -102,6 +111,7 @@ class AppApiTest {
             bus("2001", "1", RouteType.TROLLEYBUS, 54.6805, azimuth = 0),
             bus("2002", "1", RouteType.BUS, 54.740, azimuth = 0),
         )
+        journeyPlanningService.publish(TimetableSnapshot(stops, stopTimes, trips, routes, calendar, calendarDates))
     }
 
     private fun api(block: suspend ApplicationTestBuilder.() -> Unit) = testApplication {
@@ -190,5 +200,28 @@ class AppApiTest {
         assertEquals(2, line.directions.first().departuresFromFirstStop.size)
 
         assertEquals(HttpStatusCode.NotFound, client.get("/v1/lines/nope").status)
+    }
+
+    @Test
+    fun `journeys use the planner and report the live delay of the bus`() = api {
+        val response = client.post("/v1/journeys") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"from":{"lat":54.680,"lon":$lon},"to":{"lat":54.698,"lon":$lon}}""")
+        }
+        val options = json.decodeFromString<List<JourneyOption>>(response.bodyAsText())
+        val ride = assertNotNull(options.flatMap { it.legs }.firstOrNull { it.tripId == "north-1" })
+
+        assertEquals(LegMode.BUS, ride.mode)
+        assertEquals("3G", ride.lineNumber)
+        assertEquals("Fabijoniškės", ride.headsign)
+        assertEquals(listOf("A", "B", "C", "D"), ride.stopIds)
+        assertTrue(ride.isRealtime)
+        assertEquals(120, ride.delay)
+
+        val bad = client.post("/v1/journeys") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"to":{"lat":54.698,"lon":$lon}}""")
+        }
+        assertEquals(HttpStatusCode.BadRequest, bad.status)
     }
 }

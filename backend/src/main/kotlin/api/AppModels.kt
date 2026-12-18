@@ -79,3 +79,42 @@ data class LineDirection(
 )
 
 @Serializable data class LineDetails(val line: Line, val directions: List<LineDirection>)
+
+@Serializable enum class LegMode { WALK, BUS, TROLLEYBUS }
+
+@Serializable
+data class Leg(
+    val mode: LegMode,
+    val from: Place,
+    val to: Place,
+    val departure: String,
+    val arrival: String,
+    val isRealtime: Boolean,
+    val delay: Int? = null,
+    val lineId: String? = null,
+    val lineNumber: String? = null,
+    val tripId: String? = null,
+    val headsign: String? = null,
+    val stopIds: List<String> = emptyList(),
+    val path: List<LatLon> = emptyList(),
+)
+
+@Serializable
+data class JourneyOption(
+    val id: String,
+    val departure: String,
+    val arrival: String,
+    val transfers: Int,
+    val walkTime: Int,
+    val legs: List<Leg>,
+)
+
+@Serializable
+data class JourneyRequest(
+    val from: LatLon? = null,
+    val fromVehicleId: String? = null,
+    val fromTripId: String? = null,
+    val to: LatLon,
+    val departAt: String? = null,
+    val arriveBy: String? = null,
+)

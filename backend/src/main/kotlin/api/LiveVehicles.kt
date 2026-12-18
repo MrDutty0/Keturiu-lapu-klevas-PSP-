@@ -5,6 +5,12 @@ import com.example.currentVehicles
 import com.example.measurementAgeS
 import com.example.model.Bus
 import com.example.model.Route
+import com.example.model.ServiceTime
+import com.example.planner.RealtimeJourneyProvider
+import com.example.raptor.Coordinate
+import com.example.raptor.TripRealtimeUpdate
+import com.example.raptor.VehicleJourneyStart
+import kotlinx.datetime.toJavaLocalDate
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -68,4 +74,29 @@ fun toVehicleInfo(bus: Bus, fromLat: Double? = null, fromLon: Double? = null): V
             null
         },
     )
+}
+
+// Gives Saba's journey planner the live delays and the position of a vehicle the user is riding.
+object LiveRealtimeProvider : RealtimeJourneyProvider {
+    override fun tripUpdates(serviceDate: kotlinx.datetime.LocalDate): Map<String, TripRealtimeUpdate> {
+        if (serviceDate.toJavaLocalDate() != todayVilnius()) return emptyMap()
+        return liveDelays().mapValues { TripRealtimeUpdate(it.value) }
+    }
+
+    override fun vehicleStart(
+        vehicleId: String,
+        tripId: String,
+        serviceDate: kotlinx.datetime.LocalDate,
+        departureTime: ServiceTime,
+    ): VehicleJourneyStart? {
+        val bus = freshBuses().firstOrNull { it.vehicleId == vehicleId } ?: return null
+        val next = nextStopOn(tripStops(tripId), bus.latitude, bus.longitude) ?: return null
+        return VehicleJourneyStart(
+            vehicleId = vehicleId,
+            tripId = tripId,
+            nextStopId = next.id,
+            position = Coordinate(bus.latitude, bus.longitude),
+            delaySeconds = liveDelays()[tripId],
+        )
+    }
 }
