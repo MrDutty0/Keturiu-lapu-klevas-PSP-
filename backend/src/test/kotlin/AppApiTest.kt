@@ -1,5 +1,9 @@
 package com.example
 
+import com.example.api.LineDetails
+import com.example.api.SearchResult
+import com.example.api.SearchResultType
+import com.example.api.StopBoard
 import com.example.api.VehicleInfo
 import com.example.api.VehiclesSnapshot
 import com.example.api.configureAppApi
@@ -27,6 +31,7 @@ import java.time.Instant
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -147,5 +152,43 @@ class AppApiTest {
         assertTrue(Duration.between(Instant.parse(stale.vehicle.reportedAt), Instant.now()).seconds > 3_000)
 
         assertEquals(HttpStatusCode.NotFound, client.get("/v1/vehicles/9999").status)
+    }
+
+    @Test
+    fun `search finds lines and stops without Lithuanian letters`() = api {
+        val stops = json.decodeFromString<List<SearchResult>>(client.get("/v1/search?q=zirmunu&lang=lt").bodyAsText())
+        assertEquals("Žirmūnų st.", stops.single().name)
+        assertEquals("C", stops.single().place?.stopId)
+
+        val lines = json.decodeFromString<List<SearchResult>>(client.get("/v1/search?q=3g&lang=lt").bodyAsText())
+        assertEquals(SearchResultType.LINE, lines.first().type)
+        assertEquals("vilnius_expressbus_3G", lines.first().refId)
+    }
+
+    @Test
+    fun `stop board adds live delays and skips trips that end at the stop`() = api {
+        val board = json.decodeFromString<StopBoard>(client.get("/v1/stops/A/departures").bodyAsText())
+
+        // Sorted by expected time: north-1 is scheduled first but runs 2 minutes late.
+        assertEquals(listOf("trol-1", "north-1", "north-2"), board.departures.map { it.tripId })
+        val late = board.departures[1]
+        assertTrue(late.isRealtime)
+        assertEquals(120, late.delay)
+        assertEquals(120, Duration.between(Instant.parse(late.scheduled), Instant.parse(late.expected!!)).seconds)
+        assertFalse(board.departures.last().isRealtime)
+
+        assertEquals(HttpStatusCode.NotFound, client.get("/v1/stops/nope/departures").status)
+    }
+
+    @Test
+    fun `line details list both directions with ordered stops`() = api {
+        val line = json.decodeFromString<LineDetails>(client.get("/v1/lines/vilnius_expressbus_3G").bodyAsText())
+
+        assertEquals("3G", line.line.number)
+        assertEquals(listOf("Fabijoniškės", "Katedra"), line.directions.map { it.headsign })
+        assertEquals(listOf("A", "B", "C", "D"), line.directions.first().stops.map { it.id })
+        assertEquals(2, line.directions.first().departuresFromFirstStop.size)
+
+        assertEquals(HttpStatusCode.NotFound, client.get("/v1/lines/nope").status)
     }
 }

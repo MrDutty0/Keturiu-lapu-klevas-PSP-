@@ -1,9 +1,11 @@
 package com.example.api
 
 import com.example.currentVehicles
+import com.example.routes
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
 import io.ktor.server.response.respond
+import io.ktor.server.routing.RoutingCall
 import io.ktor.server.routing.get
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
@@ -50,6 +52,50 @@ fun Application.configureAppApi() {
                 }
                 call.respond(toVehicleInfo(bus))
             }
+
+            get("/search") {
+                if (!timetableLoaded(call)) return@get
+                val text = call.request.queryParameters["q"].orEmpty()
+                val lang = call.request.queryParameters["lang"] ?: "lt"
+                call.respond(search(text, lang))
+            }
+
+            get("/stops/nearest") {
+                if (!timetableLoaded(call)) return@get
+                val lat = call.request.queryParameters["lat"]?.toDoubleOrNull()
+                val lon = call.request.queryParameters["lon"]?.toDoubleOrNull()
+                if (lat == null || lon == null) {
+                    call.respond(HttpStatusCode.BadRequest, "lat and lon are required")
+                    return@get
+                }
+                call.respond(nearestStops(lat, lon))
+            }
+
+            get("/stops/{id}/departures") {
+                if (!timetableLoaded(call)) return@get
+                val board = stopBoard(call.parameters["id"].orEmpty())
+                if (board == null) {
+                    call.respond(HttpStatusCode.NotFound)
+                    return@get
+                }
+                call.respond(board)
+            }
+
+            get("/lines/{id}") {
+                if (!timetableLoaded(call)) return@get
+                val details = lineDetails(call.parameters["id"].orEmpty())
+                if (details == null) {
+                    call.respond(HttpStatusCode.NotFound)
+                    return@get
+                }
+                call.respond(details)
+            }
         }
     }
+}
+
+private suspend fun timetableLoaded(call: RoutingCall): Boolean {
+    if (routes.isNotEmpty()) return true
+    call.respond(HttpStatusCode.ServiceUnavailable, "Timetable data has not been loaded yet.")
+    return false
 }
